@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tutiplast | Engenharia FULL | Portal de Projetos</title>
+  <title>Tutiplast | Engenharia FULL</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,6 +12,7 @@
     body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
     .card-shadow { box-shadow: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04); }
     .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    input[type="range"] { accent-color: #059669; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -19,21 +20,18 @@
   <!-- ==================== TELA DE LOGIN ==================== -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-white to-emerald-50">
     <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-8 shadow-xl">
-      <div class="flex items-center gap-3 mb-6">
-        <img src="logo.png" alt="Logo Tutiplast" class="h-11 w-auto object-contain"
+      <div class="flex flex-col items-center text-center mb-6">
+        <img src="logo.png" alt="Logo Tutiplast" class="h-14 w-auto object-contain mb-3"
              onerror="this.style.display='none'; document.getElementById('loginLogoFallback').classList.remove('hidden');" />
-        <div id="loginLogoFallback" class="hidden w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm">
+        <div id="loginLogoFallback" class="hidden w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm mb-3">
           T
         </div>
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Tutiplast • Engenharia Digital</span>
-          <h1 class="text-xl font-extrabold text-slate-900 leading-tight">ENGENHARIA FULL</h1>
-        </div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-700">Tutiplast • Engenharia Digital</span>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">ENGENHARIA FULL</h1>
+        <p class="text-xs text-slate-500 mt-2 max-w-xs">
+          Acesse com seu usuário para cadastrar projetos, atualizar resultados ou acompanhar o painel executivo.
+        </p>
       </div>
-
-      <p class="text-sm text-slate-600 mb-6">
-        Acesse com seu login para cadastrar projetos, atualizar resultados ou acompanhar o painel executivo.
-      </p>
 
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
@@ -71,17 +69,6 @@
   <!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
   <div id="appShell" class="hidden flex-1 flex flex-col">
 
-    <!-- Faixa de Simulação de Visão (Quando Admin ativa "Visualizar como Técnico") -->
-    <div id="viewAsBanner" class="hidden bg-amber-500 text-white px-4 py-2 text-xs font-bold flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span>MODO DE VISUALIZAÇÃO COMO TÉCNICO ATIVO:</span>
-        <span class="font-normal">Você está vendo a interface exatamente como um usuário técnico (sem botões de exclusão ou gestão do dashboard).</span>
-      </div>
-      <button onclick="toggleViewAsTech()" class="px-3 py-1 bg-white text-amber-800 rounded font-extrabold hover:bg-amber-50">
-        Voltar para Visão Admin
-      </button>
-    </div>
-
     <!-- Cabeçalho Superior -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -91,21 +78,14 @@
           <div id="headerLogoFallback" class="hidden w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg">
             T
           </div>
-          <div class="border-l border-slate-200 pl-3">
-            <div class="flex items-center gap-2">
-              <h1 id="headerTitle" class="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">ENGENHARIA FULL</h1>
-              <span id="connectionPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Conectado</span>
-            </div>
-            <p class="text-[11px] text-slate-500 hidden sm:block">Padronização de Andamento, Resultados e Fontes de Engenharia</p>
+          <div class="border-l border-slate-200 pl-3 flex items-center gap-2">
+            <h1 id="headerTitle" class="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">ENGENHARIA FULL</h1>
+            <span id="connectionPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Online</span>
           </div>
         </div>
 
         <!-- Controles do Usuário Logado -->
         <div class="flex items-center gap-2 sm:gap-3">
-          <button id="btnToggleViewAs" onclick="toggleViewAsTech()" class="hidden px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-bold transition">
-            Visualizar como Técnico
-          </button>
-
           <button onclick="syncData()" title="Sincronizar dados" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold">
             Atualizar
           </button>
@@ -166,11 +146,11 @@
           </button>
         </div>
 
-        <!-- Estado Vazio (Inicialmente Zerado) -->
+        <!-- Estado Vazio -->
         <div id="emptyProjectsState" class="hidden bg-white border-2 border-dashed border-slate-300 rounded-2xl p-12 text-center">
           <h2 class="text-lg font-extrabold text-slate-900 mb-1">Nenhum projeto cadastrado ainda</h2>
           <p class="text-sm text-slate-500 max-w-md mx-auto mb-6">
-            O ambiente está zerado e pronto para uso. Clique no botão abaixo para cadastrar o primeiro projeto seguindo o padrão gerencial.
+            O ambiente está pronto para uso. Clique no botão abaixo para cadastrar o primeiro projeto seguindo o padrão gerencial.
           </p>
           <button onclick="openProjectFormModal()"
             class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shadow-sm">
@@ -182,82 +162,112 @@
         <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
       </section>
 
-      <!-- ==================== ABA 2: DASHBOARD GERENCIAL ==================== -->
+      <!-- ==================== ABA 2: DASHBOARD GERENCIAL (ADMIN vs TÉCNICO) ==================== -->
       <section id="view-dashboard" class="hidden space-y-6">
-        <!-- Barra de Gestão do Dashboard (Exclusiva Admin) -->
-        <div id="adminDashboardBar" class="hidden bg-slate-900 text-white p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+
+        <!-- Cabeçalho Contextual do Dashboard -->
+        <div id="dashHeaderBanner" class="bg-slate-900 text-white p-5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Controles Exclusivos do Administrador</span>
-            <h3 class="text-sm font-bold">Gestão de Metas, SLA de Atualização e Exportação Executiva</h3>
+            <span id="dashScopeBadge" class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Visão Executiva Global</span>
+            <h2 id="dashScopeTitle" class="text-base font-extrabold mt-0.5">Dashboard Gerencial de Engenharia</h2>
+            <p id="dashScopeSubtitle" class="text-xs text-slate-300 mt-0.5">Consolidação de prazos, entregas, saving, investimentos e responsabilidade por técnico.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="openDashboardConfigModal()" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-lg">
+          <div id="adminDashboardControls" class="hidden flex flex-wrap items-center gap-2">
+            <button onclick="openDashboardConfigModal()" class="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-lg">
               Configurar Metas e SLA
             </button>
-            <button onclick="exportProjectsCSV()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg">
+            <button onclick="exportProjectsCSV()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg">
               Exportar Relatório CSV
             </button>
           </div>
         </div>
 
-        <!-- KPIs Consolidados -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
-            <div class="text-xs font-bold uppercase text-slate-400">Total de Projetos</div>
-            <div id="kpiTotal" class="text-3xl font-extrabold text-slate-900 mt-1">0</div>
-            <div id="kpiProgressAvg" class="text-xs text-slate-500 mt-1">Avanço médio: 0%</div>
+        <!-- Linha 1: 5 KPIs Executivos -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+            <div class="text-[11px] font-bold uppercase text-slate-400">Total de Projetos</div>
+            <div id="kpiTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+            <div id="kpiCompletedInfo" class="text-[11px] text-emerald-700 font-semibold mt-1">0 concluídos</div>
           </div>
 
-          <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
-            <div class="text-xs font-bold uppercase text-slate-400">Saving Anual Consolidado</div>
-            <div id="kpiSaving" class="text-2xl font-extrabold text-emerald-600 mt-1">R$ 0,00</div>
-            <div id="kpiMetaProgress" class="text-xs text-slate-500 mt-1">Meta anual: R$ 1.000.000,00</div>
-          </div>
-
-          <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
-            <div class="text-xs font-bold uppercase text-slate-400">Investimento / CAPEX Total</div>
-            <div id="kpiInvest" class="text-2xl font-extrabold text-slate-900 mt-1">R$ 0,00</div>
-            <div class="text-xs text-slate-500 mt-1">Soma dos projetos ativos</div>
-          </div>
-
-          <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
-            <div class="text-xs font-bold uppercase text-slate-400">Alertas de Obsolescência</div>
-            <div id="kpiStale" class="text-3xl font-extrabold text-rose-600 mt-1">0</div>
-            <div id="kpiSlaInfo" class="text-xs text-slate-500 mt-1">Sem atualização há mais de 15 dias</div>
-          </div>
-        </div>
-
-        <!-- Gráficos Gerenciais -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
-            <h3 class="text-sm font-extrabold text-slate-800 mb-4">Saving Anual por Projeto (R$)</h3>
-            <div class="h-64">
-              <canvas id="chartSaving"></canvas>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+            <div class="text-[11px] font-bold uppercase text-slate-400">Avanço Físico Médio</div>
+            <div id="kpiProgressAvg" class="text-2xl font-extrabold text-sky-700 mt-1">0%</div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
+              <div id="kpiProgressBar" class="h-full bg-sky-600 rounded-full" style="width: 0%"></div>
             </div>
           </div>
 
+          <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+            <div class="text-[11px] font-bold uppercase text-slate-400">Saving Anual Aplicável</div>
+            <div id="kpiSaving" class="text-xl font-extrabold text-emerald-600 mt-1">R$ 0,00</div>
+            <div id="kpiMetaProgress" class="text-[11px] text-slate-500 mt-1">0% da meta anual</div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+            <div class="text-[11px] font-bold uppercase text-slate-400">Investimento / CAPEX</div>
+            <div id="kpiInvest" class="text-xl font-extrabold text-slate-900 mt-1">R$ 0,00</div>
+            <div id="kpiInvestCount" class="text-[11px] text-slate-500 mt-1">0 projetos com aporte</div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+            <div class="text-[11px] font-bold uppercase text-slate-400">Saúde e Atualização</div>
+            <div id="kpiStale" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
+            <div id="kpiSlaInfo" class="text-[11px] text-slate-500 mt-1">Alertas de SLA (&gt; 15d)</div>
+          </div>
+        </div>
+
+        <!-- Linha 2: Gráficos Reformulados -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
-            <h3 class="text-sm font-extrabold text-slate-800 mb-4">Avanço Físico por Projeto (%)</h3>
-            <div class="h-64">
+            <h3 class="text-sm font-extrabold text-slate-800 mb-1">Distribuição por Status</h3>
+            <p class="text-[11px] text-slate-400 mb-4">Situação atual do portfólio</p>
+            <div class="h-60">
+              <canvas id="chartStatus"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow lg:col-span-2">
+            <h3 class="text-sm font-extrabold text-slate-800 mb-1">Avanço Físico por Projeto (%)</h3>
+            <p class="text-[11px] text-slate-400 mb-4">Comparativo de evolução de cada entrega</p>
+            <div class="h-60">
               <canvas id="chartProgress"></canvas>
             </div>
           </div>
         </div>
 
-        <!-- Tabela Executiva de Responsabilidade -->
+        <!-- Linha 3: Gráfico Financeiro + Ranking por Técnico (Admin) ou Cronograma (Técnico) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
+            <h3 class="text-sm font-extrabold text-slate-800 mb-1">Investimento vs. Saving Anual (R$)</h3>
+            <p class="text-[11px] text-slate-400 mb-4">Apenas projetos com valores financeiros aplicáveis</p>
+            <div class="h-64">
+              <canvas id="chartFinance"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow flex flex-col">
+            <h3 id="panelRightTitle" class="text-sm font-extrabold text-slate-800 mb-1">Desempenho por Técnico Responsável</h3>
+            <p id="panelRightSubtitle" class="text-[11px] text-slate-400 mb-4">Volume de projetos, avanço médio e pendências de SLA</p>
+            <div id="panelRightContent" class="flex-1 overflow-y-auto space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Linha 4: Matriz Executiva Detalhada -->
         <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
           <div class="p-4 border-b border-slate-200 flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-slate-800">Matriz Gerencial de Responsáveis e Prazos</h3>
+            <h3 class="text-sm font-extrabold text-slate-800">Matriz Executiva de Prazos, Valores e Atualizações</h3>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
                   <th class="py-3 px-4">Projeto</th>
-                  <th class="py-3 px-4">Responsável (Técnico)</th>
+                  <th class="py-3 px-4">Responsável</th>
                   <th class="py-3 px-4">Status</th>
                   <th class="py-3 px-4">Avanço</th>
                   <th class="py-3 px-4">Prazo Final</th>
+                  <th class="py-3 px-4">Investimento</th>
                   <th class="py-3 px-4">Saving Anual</th>
                   <th class="py-3 px-4">Última Atualização</th>
                 </tr>
@@ -304,7 +314,7 @@
 
   <!-- ==================== MODAL: CRIAR / EDITAR PROJETO (CAMADA 1) ==================== -->
   <div id="projectFormModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl">
       <div class="flex items-center justify-between pb-4 border-b border-slate-200">
         <div>
           <span class="text-[10px] font-bold uppercase text-emerald-700">Camada 1 • Relatório Executivo Padrão</span>
@@ -344,14 +354,26 @@
               <option value="Planejado">Planejado</option>
               <option value="Em Andamento" selected>Em Andamento</option>
               <option value="Atrasado">Atrasado</option>
-              <option value="Concluído">Concluído</option>
+              <option id="optConcluido" value="Concluído">Concluído (Exclusivo Admin)</option>
             </select>
+            <span id="statusAdminHint" class="hidden text-[10px] text-amber-700 mt-1 block">
+              Apenas o Administrador pode marcar o projeto como Concluído.
+            </span>
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Avanço Físico (%) *</label>
-            <input id="pfProgresso" type="number" min="0" max="100" value="0" required
-              class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-bold text-slate-700">Avanço Físico *</label>
+              <span id="pfProgressoLabel" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">0%</span>
+            </div>
+            <input id="pfProgresso" type="range" min="0" max="100" step="1" value="0"
+              oninput="document.getElementById('pfProgressoLabel').textContent = this.value + '%'"
+              class="w-full h-2 bg-slate-200 rounded-lg cursor-pointer mt-2" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+              <span>0%</span>
+              <span>50%</span>
+              <span>100%</span>
+            </div>
           </div>
 
           <div>
@@ -364,16 +386,30 @@
             <input id="pfPrazo" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
           </div>
 
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Investimento / Custo (R$)</label>
+          <!-- Investimento com Checkbox Não Aplicável -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="font-bold text-slate-700">Investimento / Custo (R$)</label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-semibold text-slate-600">
+                <input id="pfInvestNA" type="checkbox" onchange="toggleFinancialField('pfInvest', 'pfInvestNA')" class="rounded text-emerald-600" />
+                <span>Não Aplicável</span>
+              </label>
+            </div>
             <input id="pfInvest" type="number" step="0.01" min="0" value="0"
-              class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-400" />
           </div>
 
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Saving Anual Projetado/Realizado (R$)</label>
+          <!-- Saving com Checkbox Não Aplicável -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="font-bold text-slate-700">Saving Anual (R$)</label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-semibold text-slate-600">
+                <input id="pfSavingNA" type="checkbox" onchange="toggleFinancialField('pfSaving', 'pfSavingNA')" class="rounded text-emerald-600" />
+                <span>Não Aplicável</span>
+              </label>
+            </div>
             <input id="pfSaving" type="number" step="0.01" min="0" value="0"
-              class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-400" />
           </div>
 
           <div class="sm:col-span-2">
@@ -381,13 +417,25 @@
             <textarea id="pfResumo" rows="3" required placeholder="Descreva os principais marcos atingidos, ganhos técnicos e próximos passos..."
               class="w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
           </div>
+
+          <!-- Registro no Histórico desta Atualização -->
+          <div class="sm:col-span-2 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+            <div class="font-bold text-emerald-900">Registro Automático no Histórico de Atualizações</div>
+            <input id="pfNotaHistorico" type="text" placeholder="Nota desta atualização (ex: Reunião de alinhamento com Manutenção, revisão de ciclo...)"
+              class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white" />
+            <div>
+              <label class="block font-semibold text-emerald-900 mb-1">Anexar Evidência ou Ata de Reunião nesta atualização (Opcional):</label>
+              <input id="pfFileInput" type="file"
+                class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700" />
+            </div>
+          </div>
         </div>
 
         <div class="pt-4 border-t border-slate-200 flex justify-end gap-2">
           <button type="button" onclick="closeModal('projectFormModal')" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 font-bold">
             Cancelar
           </button>
-          <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+          <button type="submit" id="btnSaveProjectSubmit" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
             Salvar Reporte Executivo
           </button>
         </div>
@@ -395,7 +443,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: DETALHES E FONTES BRUTAS (CAMADA 2) ==================== -->
+  <!-- ==================== MODAL: DETALHES, HISTÓRICO E FONTES BRUTAS ==================== -->
   <div id="projectDetailModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl">
       <div class="flex items-start justify-between pb-4 border-b border-slate-200 gap-4">
@@ -435,42 +483,83 @@
         <div id="detAuditMeta" class="text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-200"></div>
       </div>
 
-      <!-- Camada 2: Fontes Brutas e Embeds -->
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <span class="text-[10px] font-bold uppercase text-indigo-700">Camada 2 • Repositório Técnico</span>
-            <h3 class="text-sm font-extrabold text-slate-900">Arquivos Brutos, Dashboards BI, Planilhas e Links</h3>
-          </div>
+      <!-- ==================== HISTÓRICO DE ATUALIZAÇÕES ==================== -->
+      <div class="space-y-3 mb-8">
+        <div>
+          <span class="text-[10px] font-bold uppercase text-emerald-700">Rastreabilidade e Atas</span>
+          <h3 class="text-sm font-extrabold text-slate-900">Histórico de Atualizações do Projeto</h3>
         </div>
 
-        <!-- Formulário para Anexar Fonte (Visível apenas para o Dono do Projeto ou Admin) -->
-        <form id="sourceForm" onsubmit="handleSaveSource(event)" class="hidden bg-indigo-50/60 border border-indigo-200 p-4 rounded-xl grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+        <!-- Formulário para Novo Registro no Histórico (Dono ou Admin) -->
+        <form id="historyForm" onsubmit="handleAddHistory(event)" class="hidden bg-emerald-50/60 border border-emerald-200 p-4 rounded-xl space-y-3 text-xs">
+          <input type="hidden" id="histProjectId" />
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-6">
+              <label class="block font-bold text-slate-700 mb-1">Descrição da Atualização / Ata *</label>
+              <input id="histDesc" type="text" required placeholder="Ex: Ata de reunião semanal com Produção e Qualidade"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block font-bold text-slate-700 mb-1">Anexar Arquivo (PDF, XLSX, DOCX, IMG)</label>
+              <input id="histFile" type="file"
+                class="w-full text-xs text-slate-600 bg-white p-1.5 rounded-lg border border-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white" />
+            </div>
+            <div class="sm:col-span-2 flex items-end">
+              <button type="submit" id="btnAddHistory" class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg">
+                + Registrar
+              </button>
+            </div>
+          </div>
+          <div>
+            <input id="histLinkUrl" type="url" placeholder="Ou cole um link externo opcional (https://...)"
+              class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px]" />
+          </div>
+        </form>
+
+        <!-- Timeline do Histórico -->
+        <div id="historyList" class="space-y-2"></div>
+      </div>
+
+      <!-- ==================== CAMADA 2: FONTES BRUTAS E EMBEDS ==================== -->
+      <div class="space-y-4 pt-6 border-t border-slate-200">
+        <div>
+          <span class="text-[10px] font-bold uppercase text-indigo-700">Camada 2 • Repositório Técnico</span>
+          <h3 class="text-sm font-extrabold text-slate-900">Arquivos Brutos, Dashboards BI, Planilhas e Links</h3>
+        </div>
+
+        <form id="sourceForm" onsubmit="handleSaveSource(event)" class="hidden bg-indigo-50/60 border border-indigo-200 p-4 rounded-xl space-y-3 text-xs">
           <input type="hidden" id="srcProjectId" />
-          <div class="sm:col-span-3">
-            <label class="block font-bold text-slate-700 mb-1">Tipo de Fonte</label>
-            <select id="srcTipo" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white">
-              <option value="Power BI">Power BI (Link / Embed)</option>
-              <option value="Google Sheets / Apps Script">Google Sheets / Apps Script</option>
-              <option value="Planilha Excel">Planilha Excel (Drive/SharePoint)</option>
-              <option value="Sistema Web / GitHub">Sistema Web / GitHub</option>
-              <option value="PDF / Apresentação">PDF / Apresentação</option>
-            </select>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-3">
+              <label class="block font-bold text-slate-700 mb-1">Tipo de Fonte</label>
+              <select id="srcTipo" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="Power BI">Power BI (Link / Embed)</option>
+                <option value="Google Sheets / Apps Script">Google Sheets / Apps Script</option>
+                <option value="Planilha Excel">Planilha Excel</option>
+                <option value="Sistema Web / GitHub">Sistema Web / GitHub</option>
+                <option value="PDF / Apresentação">PDF / Apresentação</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block font-bold text-slate-700 mb-1">Título do Anexo *</label>
+              <input id="srcTitulo" type="text" required placeholder="Ex: Planilha Base de Dados"
+                class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block font-bold text-slate-700 mb-1">URL / Link de Acesso</label>
+              <input id="srcUrl" type="url" placeholder="https://... (ou envie arquivo abaixo)"
+                class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+            </div>
+            <div class="sm:col-span-2 flex items-end">
+              <button type="submit" id="btnSaveSource" class="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg">
+                + Anexar
+              </button>
+            </div>
           </div>
-          <div class="sm:col-span-3">
-            <label class="block font-bold text-slate-700 mb-1">Título do Anexo *</label>
-            <input id="srcTitulo" type="text" required placeholder="Ex: Painel BI Oficial"
-              class="w-full px-2.5 py-2 rounded-lg border border-slate-300" />
-          </div>
-          <div class="sm:col-span-4">
-            <label class="block font-bold text-slate-700 mb-1">URL / Link de Acesso ou Embed *</label>
-            <input id="srcUrl" type="url" required placeholder="https://..."
-              class="w-full px-2.5 py-2 rounded-lg border border-slate-300" />
-          </div>
-          <div class="sm:col-span-2 flex items-end">
-            <button type="submit" class="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg">
-              + Anexar
-            </button>
+          <div>
+            <label class="block font-semibold text-indigo-900 mb-1">Ou faça upload de arquivo direto do computador para download:</label>
+            <input id="srcFile" type="file"
+              class="w-full text-xs text-slate-600 bg-white p-1.5 rounded-lg border border-indigo-200 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white" />
           </div>
         </form>
 
@@ -574,12 +663,12 @@
   <!-- ==================== SCRIPT PRINCIPAL ==================== -->
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbw-nFSRelmbz70yPaPOJZxQD1d6288M4y6wMkXpVUq4_BKJau-tpYE31XRGnghoglRx/exec';
-    const SESSION_KEY = 'eng_full_session_v2';
+    const SESSION_KEY = 'eng_full_session_v3';
 
     let state = {
       user: null,
-      viewAsTech: false,
       projects: [],
+      history: [],
       sources: [],
       users: [],
       config: {
@@ -589,8 +678,9 @@
       }
     };
 
-    let chartSavingInstance = null;
+    let chartStatusInstance = null;
     let chartProgressInstance = null;
+    let chartFinanceInstance = null;
 
     window.addEventListener('DOMContentLoaded', () => {
       const savedSession = localStorage.getItem(SESSION_KEY);
@@ -619,6 +709,32 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
         `;
       }
+    }
+
+    function fileToBase64Payload(fileInputId) {
+      return new Promise((resolve, reject) => {
+        const input = document.getElementById(fileInputId);
+        if (!input || !input.files || input.files.length === 0) {
+          resolve(null);
+          return;
+        }
+        const file = input.files[0];
+        if (file.size > 20 * 1024 * 1024) {
+          reject(new Error('O arquivo excede o limite recomendado de 20 MB.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64 = reader.result.split(',')[1];
+          resolve({
+            fileName: file.name,
+            mimeType: file.type || 'application/octet-stream',
+            base64: base64
+          });
+        };
+        reader.onerror = () => reject(new Error('Falha ao ler o arquivo selecionado.'));
+        reader.readAsDataURL(file);
+      });
     }
 
     async function apiCall(payload) {
@@ -666,12 +782,11 @@
           errBox.classList.remove('hidden');
         } else {
           state.user = res.user;
-          state.viewAsTech = false;
           localStorage.setItem(SESSION_KEY, JSON.stringify(res.user));
           enterApp();
         }
       } catch (err) {
-        errBox.textContent = 'Não foi possível conectar ao servidor. Verifique sua internet ou a implantação do Apps Script.';
+        errBox.textContent = 'Não foi possível conectar ao servidor. Verifique a implantação do Apps Script.';
         errBox.classList.remove('hidden');
       } finally {
         btn.disabled = false;
@@ -681,27 +796,19 @@
 
     function logout() {
       state.user = null;
-      state.viewAsTech = false;
       localStorage.removeItem(SESSION_KEY);
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
     }
 
-    function isEffectiveAdmin() {
-      return state.user && state.user.role === 'admin' && !state.viewAsTech;
+    function isAdmin() {
+      return state.user && state.user.role === 'admin';
     }
 
     function canEditProject(project) {
       if (!state.user) return false;
-      if (isEffectiveAdmin()) return true;
+      if (isAdmin()) return true;
       return String(project.ownerUsername).toLowerCase() === String(state.user.username).toLowerCase();
-    }
-
-    function toggleViewAsTech() {
-      if (!state.user || state.user.role !== 'admin') return;
-      state.viewAsTech = !state.viewAsTech;
-      applyRoleUI();
-      renderAll();
     }
 
     async function enterApp() {
@@ -712,35 +819,27 @@
     }
 
     function applyRoleUI() {
-      const isRealAdmin = state.user.role === 'admin';
-      const effectiveAdmin = isEffectiveAdmin();
-
+      const admin = isAdmin();
       document.getElementById('loggedUserName').textContent = state.user.nome;
-      document.getElementById('loggedUserRole').textContent = effectiveAdmin
+      document.getElementById('loggedUserRole').textContent = admin
         ? 'Administrador'
-        : (isRealAdmin ? 'Admin (Visão Técnico)' : 'Técnico • ' + (state.user.setor || 'Engenharia'));
+        : 'Técnico • ' + (state.user.setor || 'Engenharia');
 
-      const btnViewAs = document.getElementById('btnToggleViewAs');
-      if (isRealAdmin) {
-        btnViewAs.classList.remove('hidden');
-        btnViewAs.textContent = state.viewAsTech ? 'Voltar para Admin' : 'Visualizar como Técnico';
-      } else {
-        btnViewAs.classList.add('hidden');
-      }
+      document.getElementById('tab-admin').classList.toggle('hidden', !admin);
+      document.getElementById('tab-dashboard').textContent = admin ? 'Dashboard Gerencial' : 'Meu Dashboard';
 
-      document.getElementById('viewAsBanner').classList.toggle('hidden', !state.viewAsTech);
-      document.getElementById('tab-admin').classList.toggle('hidden', !effectiveAdmin);
-      document.getElementById('adminDashboardBar').classList.toggle('hidden', !effectiveAdmin);
-
-      if (!effectiveAdmin && !document.getElementById('view-admin').classList.contains('hidden')) {
-        switchTab('projetos');
-      }
+      // Permissão de Concluído apenas para Admin
+      const optConcluido = document.getElementById('optConcluido');
+      const hint = document.getElementById('statusAdminHint');
+      if (optConcluido) optConcluido.disabled = !admin;
+      if (hint) hint.classList.toggle('hidden', admin);
     }
 
     async function syncData() {
       const res = await apiCall({ action: 'getAll' });
       if (res && res.ok) {
         state.projects = res.projects || [];
+        state.history = res.history || [];
         state.sources = res.sources || [];
         state.users = res.users || state.users;
         state.config = { ...state.config, ...(res.config || {}) };
@@ -752,10 +851,9 @@
     function renderAll() {
       renderProjects();
       renderDashboard();
-      if (isEffectiveAdmin()) renderUsersTable();
+      if (isAdmin()) renderUsersTable();
     }
 
-    // ==================== NAVEGAÇÃO ====================
     function switchTab(tab) {
       ['projetos', 'dashboard', 'admin'].forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
@@ -769,7 +867,7 @@
       if (tab === 'dashboard') renderDashboard();
     }
 
-    // ==================== RENDERIZAÇÃO DE PROJETOS ====================
+    // ==================== AUXILIARES ====================
     function daysSince(isoStr) {
       if (!isoStr) return 999;
       const diff = Date.now() - new Date(isoStr).getTime();
@@ -780,6 +878,26 @@
       return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
+    function isNA(flag) {
+      return String(flag).toUpperCase() === 'SIM' || flag === true;
+    }
+
+    function formatInvestDisplay(p) {
+      return isNA(p.investimentoNA) ? 'Não Aplicável' : formatBRL(p.investimento);
+    }
+
+    function formatSavingDisplay(p) {
+      return isNA(p.savingNA) ? 'Não Aplicável' : formatBRL(p.savingAnual);
+    }
+
+    function toggleFinancialField(inputId, checkId) {
+      const cb = document.getElementById(checkId);
+      const inp = document.getElementById(inputId);
+      inp.disabled = cb.checked;
+      if (cb.checked) inp.value = '';
+    }
+
+    // ==================== PORTFÓLIO DE PROJETOS ====================
     function renderProjects() {
       const grid = document.getElementById('projectsGrid');
       const empty = document.getElementById('emptyProjectsState');
@@ -814,8 +932,9 @@
         const days = daysSince(p.ultimaAtualizacao);
         const isStale = p.status !== 'Concluído' && days > sla;
         const editable = canEditProject(p);
-        const canDelete = isEffectiveAdmin();
+        const canDelete = isAdmin();
         const srcCount = state.sources.filter(s => String(s.projectId) === String(p.id)).length;
+        const histCount = state.history.filter(h => String(h.projectId) === String(p.id)).length;
 
         const statusColors = {
           'Concluído': 'bg-emerald-100 text-emerald-800',
@@ -852,7 +971,7 @@
               <div class="grid grid-cols-2 gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-[11px] mb-4">
                 <div>
                   <span class="text-slate-400 block">Saving Anual</span>
-                  <strong class="text-emerald-700">${formatBRL(p.savingAnual)}</strong>
+                  <strong class="${isNA(p.savingNA) ? 'text-slate-500' : 'text-emerald-700'}">${formatSavingDisplay(p)}</strong>
                 </div>
                 <div>
                   <span class="text-slate-400 block">Prazo Final</span>
@@ -864,7 +983,7 @@
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
               <button onclick="openProjectDetail('${p.id}')"
                 class="flex-1 py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                Abrir e Fontes (${srcCount})
+                Detalhes (${histCount} hist • ${srcCount} fontes)
               </button>
 
               ${editable ? `
@@ -891,6 +1010,10 @@
       const form = document.getElementById('projectForm');
       form.reset();
       document.getElementById('pfId').value = '';
+      document.getElementById('pfInvest').disabled = false;
+      document.getElementById('pfSaving').disabled = false;
+      document.getElementById('pfProgresso').value = 0;
+      document.getElementById('pfProgressoLabel').textContent = '0%';
       document.getElementById('projectFormTitle').textContent = 'Novo Projeto de Engenharia';
 
       if (projectId) {
@@ -906,11 +1029,21 @@
         document.getElementById('pfUnidade').value = p.unidade;
         document.getElementById('pfSetor').value = p.setor;
         document.getElementById('pfStatus').value = p.status;
-        document.getElementById('pfProgresso').value = p.progresso;
+        document.getElementById('pfProgresso').value = p.progresso || 0;
+        document.getElementById('pfProgressoLabel').textContent = (p.progresso || 0) + '%';
         document.getElementById('pfInicio').value = p.dataInicio ? String(p.dataInicio).slice(0, 10) : '';
         document.getElementById('pfPrazo').value = p.prazoFinal ? String(p.prazoFinal).slice(0, 10) : '';
-        document.getElementById('pfInvest').value = p.investimento || 0;
-        document.getElementById('pfSaving').value = p.savingAnual || 0;
+
+        const invNA = isNA(p.investimentoNA);
+        document.getElementById('pfInvestNA').checked = invNA;
+        document.getElementById('pfInvest').disabled = invNA;
+        document.getElementById('pfInvest').value = invNA ? '' : (p.investimento || 0);
+
+        const savNA = isNA(p.savingNA);
+        document.getElementById('pfSavingNA').checked = savNA;
+        document.getElementById('pfSaving').disabled = savNA;
+        document.getElementById('pfSaving').value = savNA ? '' : (p.savingAnual || 0);
+
         document.getElementById('pfResumo').value = p.resumo || '';
       } else {
         document.getElementById('pfSetor').value = state.user.setor || 'Engenharia';
@@ -922,45 +1055,71 @@
 
     async function handleSaveProject(e) {
       e.preventDefault();
-      const project = {
-        id: document.getElementById('pfId').value || null,
-        nome: document.getElementById('pfNome').value.trim(),
-        unidade: document.getElementById('pfUnidade').value,
-        setor: document.getElementById('pfSetor').value.trim(),
-        status: document.getElementById('pfStatus').value,
-        progresso: Number(document.getElementById('pfProgresso').value || 0),
-        dataInicio: document.getElementById('pfInicio').value,
-        prazoFinal: document.getElementById('pfPrazo').value,
-        investimento: Number(document.getElementById('pfInvest').value || 0),
-        savingAnual: Number(document.getElementById('pfSaving').value || 0),
-        resumo: document.getElementById('pfResumo').value.trim()
-      };
-
-      const res = await apiCall({ action: 'saveProject', project, actor: state.user.username });
-      if (!res.ok) {
-        alert(res.error);
+      const status = document.getElementById('pfStatus').value;
+      if (status === 'Concluído' && !isAdmin()) {
+        alert('Apenas o Administrador tem permissão para alterar o status para Concluído.');
         return;
       }
-      state.projects = res.projects;
-      state.sources = res.sources;
-      closeModal('projectFormModal');
-      renderAll();
+
+      const btn = document.getElementById('btnSaveProjectSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
+      try {
+        const attachment = await fileToBase64Payload('pfFileInput');
+        const invNA = document.getElementById('pfInvestNA').checked;
+        const savNA = document.getElementById('pfSavingNA').checked;
+
+        const project = {
+          id: document.getElementById('pfId').value || null,
+          nome: document.getElementById('pfNome').value.trim(),
+          unidade: document.getElementById('pfUnidade').value,
+          setor: document.getElementById('pfSetor').value.trim(),
+          status: status,
+          progresso: Number(document.getElementById('pfProgresso').value || 0),
+          dataInicio: document.getElementById('pfInicio').value,
+          prazoFinal: document.getElementById('pfPrazo').value,
+          investimentoNA: invNA,
+          investimento: invNA ? 0 : Number(document.getElementById('pfInvest').value || 0),
+          savingNA: savNA,
+          savingAnual: savNA ? 0 : Number(document.getElementById('pfSaving').value || 0),
+          resumo: document.getElementById('pfResumo').value.trim(),
+          notaHistorico: document.getElementById('pfNotaHistorico').value.trim()
+        };
+
+        const res = await apiCall({ action: 'saveProject', project, attachment, actor: state.user.username });
+        if (!res.ok) {
+          alert(res.error);
+          return;
+        }
+        state.projects = res.projects;
+        state.history = res.history || [];
+        state.sources = res.sources || [];
+        closeModal('projectFormModal');
+        renderAll();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salvar Reporte Executivo';
+      }
     }
 
     async function confirmDeleteProject(projectId) {
-      if (!isEffectiveAdmin()) return;
-      if (!confirm('Tem certeza que deseja excluir este projeto e todos os seus anexos?')) return;
+      if (!isAdmin()) return;
+      if (!confirm('Tem certeza que deseja excluir este projeto, seu histórico e seus anexos?')) return;
       const res = await apiCall({ action: 'deleteProject', projectId, actor: state.user.username });
       if (!res.ok) {
         alert(res.error);
         return;
       }
       state.projects = res.projects;
-      state.sources = res.sources;
+      state.history = res.history || [];
+      state.sources = res.sources || [];
       renderAll();
     }
 
-    // ==================== DETALHES E FONTES BRUTAS (CAMADA 2) ====================
+    // ==================== DETALHES, HISTÓRICO E FONTES ====================
     function openProjectDetail(projectId) {
       const p = state.projects.find(x => String(x.id) === String(projectId));
       if (!p) return;
@@ -970,19 +1129,96 @@
       document.getElementById('detOwnerBadge').textContent = `Responsável: ${p.ownerNome} (${p.setor})`;
       document.getElementById('detProgress').textContent = `${p.progresso || 0}%`;
       document.getElementById('detPrazo').textContent = p.prazoFinal ? String(p.prazoFinal).slice(0, 10) : 'Não definido';
-      document.getElementById('detInvest').textContent = formatBRL(p.investimento);
-      document.getElementById('detSaving').textContent = formatBRL(p.savingAnual);
+      document.getElementById('detInvest').textContent = formatInvestDisplay(p);
+      document.getElementById('detSaving').textContent = formatSavingDisplay(p);
       document.getElementById('detResumo').textContent = p.resumo || 'Sem resumo cadastrado.';
       document.getElementById('detAuditMeta').textContent = `Última atualização em ${new Date(p.ultimaAtualizacao).toLocaleString('pt-BR')} por ${p.atualizadoPor}`;
 
       const editable = canEditProject(p);
-      const srcForm = document.getElementById('sourceForm');
-      srcForm.classList.toggle('hidden', !editable);
+      document.getElementById('historyForm').classList.toggle('hidden', !editable);
+      document.getElementById('histProjectId').value = p.id;
+
+      document.getElementById('sourceForm').classList.toggle('hidden', !editable);
       document.getElementById('srcProjectId').value = p.id;
       closeEmbedPreview();
 
+      renderHistoryList(p.id);
       renderSourcesList(p.id, editable);
       document.getElementById('projectDetailModal').classList.remove('hidden');
+    }
+
+    function renderHistoryList(projectId) {
+      const list = document.getElementById('historyList');
+      const entries = state.history
+        .filter(h => String(h.projectId) === String(projectId))
+        .sort((a, b) => new Date(b.dataHora) - new Date(a.dataHora));
+
+      if (entries.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-400 italic p-4 bg-slate-50 rounded-xl border border-slate-200 text-center">Nenhum registro no histórico ainda.</div>`;
+        return;
+      }
+
+      list.innerHTML = entries.map(h => {
+        const dt = h.dataHora ? new Date(h.dataHora).toLocaleString('pt-BR') : '';
+        const hasAttachment = h.anexoUrl || h.downloadUrl;
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-white text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px] font-bold">${h.id}</span>
+                <span class="text-[11px] font-bold text-slate-700">${dt}</span>
+                <span class="text-[11px] text-slate-500">por <strong>${h.autorNome}</strong></span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">${h.status} • ${h.progresso}%</span>
+              </div>
+              <p class="text-slate-700">${h.descricao}</p>
+            </div>
+            ${hasAttachment ? `
+              <div class="flex items-center gap-2 shrink-0">
+                <a href="${h.downloadUrl || h.anexoUrl}" target="_blank" rel="noopener noreferrer"
+                  class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">
+                  Baixar Anexo ${h.anexoNome ? '(' + h.anexoNome + ')' : ''}
+                </a>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function handleAddHistory(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnAddHistory');
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+
+      try {
+        const attachment = await fileToBase64Payload('histFile');
+        const linkUrl = document.getElementById('histLinkUrl').value.trim();
+        const entry = {
+          projectId: document.getElementById('histProjectId').value,
+          descricao: document.getElementById('histDesc').value.trim(),
+          anexoNome: linkUrl ? 'Link Externo' : '',
+          anexoUrl: linkUrl
+        };
+
+        const res = await apiCall({ action: 'addHistoryUpdate', entry, attachment, actor: state.user.username });
+        if (!res.ok) {
+          alert(res.error);
+          return;
+        }
+        state.projects = res.projects;
+        state.history = res.history || [];
+        document.getElementById('histDesc').value = '';
+        document.getElementById('histFile').value = '';
+        document.getElementById('histLinkUrl').value = '';
+        renderHistoryList(entry.projectId);
+        renderAll();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '+ Registrar';
+      }
     }
 
     function renderSourcesList(projectId, editable) {
@@ -1002,13 +1238,13 @@
             <div class="text-[11px] text-slate-400 truncate max-w-md mt-0.5">${s.url}</div>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="openEmbedPreview('${s.titulo.replace(/'/g, "\\'")}', '${s.url}')"
+            <button type="button" onclick="openEmbedPreview('${String(s.titulo).replace(/'/g, "\\'")}', '${s.url}')"
               class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">
               Visualizar Embed
             </button>
-            <a href="${s.url}" target="_blank" rel="noopener noreferrer"
+            <a href="${s.downloadUrl || s.url}" target="_blank" rel="noopener noreferrer"
               class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">
-              Abrir Link
+              Baixar / Abrir
             </a>
             ${editable ? `
               <button type="button" onclick="handleDeleteSource('${s.id}', '${projectId}')"
@@ -1023,23 +1259,43 @@
 
     async function handleSaveSource(e) {
       e.preventDefault();
-      const source = {
-        projectId: document.getElementById('srcProjectId').value,
-        tipo: document.getElementById('srcTipo').value,
-        titulo: document.getElementById('srcTitulo').value.trim(),
-        url: document.getElementById('srcUrl').value.trim()
-      };
-      const res = await apiCall({ action: 'saveSource', source, actor: state.user.username });
-      if (!res.ok) {
-        alert(res.error);
-        return;
+      const btn = document.getElementById('btnSaveSource');
+      btn.disabled = true;
+      btn.textContent = 'Anexando...';
+
+      try {
+        const attachment = await fileToBase64Payload('srcFile');
+        const urlVal = document.getElementById('srcUrl').value.trim();
+        if (!attachment && !urlVal) {
+          alert('Informe uma URL ou selecione um arquivo para anexar.');
+          return;
+        }
+
+        const source = {
+          projectId: document.getElementById('srcProjectId').value,
+          tipo: document.getElementById('srcTipo').value,
+          titulo: document.getElementById('srcTitulo').value.trim(),
+          url: urlVal
+        };
+
+        const res = await apiCall({ action: 'saveSource', source, attachment, actor: state.user.username });
+        if (!res.ok) {
+          alert(res.error);
+          return;
+        }
+        state.projects = res.projects;
+        state.sources = res.sources;
+        document.getElementById('srcTitulo').value = '';
+        document.getElementById('srcUrl').value = '';
+        document.getElementById('srcFile').value = '';
+        renderSourcesList(source.projectId, true);
+        renderAll();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '+ Anexar';
       }
-      state.projects = res.projects;
-      state.sources = res.sources;
-      document.getElementById('srcTitulo').value = '';
-      document.getElementById('srcUrl').value = '';
-      renderSourcesList(source.projectId, true);
-      renderAll();
     }
 
     async function handleDeleteSource(sourceId, projectId) {
@@ -1064,40 +1320,128 @@
       document.getElementById('embedPreviewContainer').classList.add('hidden');
     }
 
-    // ==================== DASHBOARD GERENCIAL ====================
+    // ==================== DASHBOARD REFORMULADO (ADMIN GLOBAL vs TÉCNICO PRÓPRIO) ====================
     function renderDashboard() {
-      const total = state.projects.length;
+      const admin = isAdmin();
       const sla = Number(state.config.slaDias || 15);
       const meta = Number(state.config.metaSavingAnual || 1000000);
 
+      // Escopo de dados: Admin vê todos; Técnico vê apenas os seus
+      const scopedProjects = admin
+        ? state.projects
+        : state.projects.filter(p => String(p.ownerUsername).toLowerCase() === String(state.user.username).toLowerCase());
+
+      // Ajusta cabeçalho do Dashboard
+      document.getElementById('dashScopeBadge').textContent = admin ? 'Visão Executiva Global (Admin)' : 'Visão Individual do Técnico';
+      document.getElementById('dashScopeTitle').textContent = admin ? 'Dashboard Gerencial de Engenharia' : `Meu Dashboard (${state.user.nome})`;
+      document.getElementById('dashScopeSubtitle').textContent = admin
+        ? 'Acompanhamento consolidado de todos os projetos, prazos, saving e desempenho da equipe.'
+        : 'Acompanhamento exclusivo dos projetos criados e conduzidos por você.';
+      document.getElementById('adminDashboardControls').classList.toggle('hidden', !admin);
+
+      const total = scopedProjects.length;
       let sumSaving = 0;
       let sumInvest = 0;
+      let investProjectsCount = 0;
       let sumProg = 0;
       let staleCount = 0;
+      let completedCount = 0;
 
-      state.projects.forEach(p => {
-        sumSaving += Number(p.savingAnual || 0);
-        sumInvest += Number(p.investimento || 0);
+      const statusDist = { 'Planejado': 0, 'Em Andamento': 0, 'Atrasado': 0, 'Concluído': 0 };
+
+      scopedProjects.forEach(p => {
+        if (!isNA(p.savingNA)) sumSaving += Number(p.savingAnual || 0);
+        if (!isNA(p.investimentoNA)) {
+          sumInvest += Number(p.investimento || 0);
+          investProjectsCount++;
+        }
         sumProg += Number(p.progresso || 0);
+        if (p.status === 'Concluído') completedCount++;
         if (p.status !== 'Concluído' && daysSince(p.ultimaAtualizacao) > sla) staleCount++;
+        if (statusDist[p.status] !== undefined) statusDist[p.status]++;
       });
 
       const avgProg = total > 0 ? Math.round(sumProg / total) : 0;
       const pctMeta = meta > 0 ? Math.round((sumSaving / meta) * 100) : 0;
 
       document.getElementById('kpiTotal').textContent = total;
-      document.getElementById('kpiProgressAvg').textContent = `Avanço médio: ${avgProg}%`;
+      document.getElementById('kpiCompletedInfo').textContent = `${completedCount} concluído(s) • ${total - completedCount} ativo(s)`;
+      document.getElementById('kpiProgressAvg').textContent = `${avgProg}%`;
+      document.getElementById('kpiProgressBar').style.width = `${avgProg}%`;
       document.getElementById('kpiSaving').textContent = formatBRL(sumSaving);
-      document.getElementById('kpiMetaProgress').textContent = `${pctMeta}% da meta anual (${formatBRL(meta)})`;
+      document.getElementById('kpiMetaProgress').textContent = admin
+        ? `${pctMeta}% da meta anual (${formatBRL(meta)})`
+        : 'Soma dos seus projetos aplicáveis';
       document.getElementById('kpiInvest').textContent = formatBRL(sumInvest);
+      document.getElementById('kpiInvestCount').textContent = `${investProjectsCount} projeto(s) com aporte`;
       document.getElementById('kpiStale').textContent = staleCount;
-      document.getElementById('kpiSlaInfo').textContent = `SLA configurado: acima de ${sla} dias sem reporte`;
+      document.getElementById('kpiSlaInfo').textContent = `Sem atualização acima de ${sla} dias`;
 
+      // Painel Direito: Ranking por Técnico (Admin) ou Próximos Prazos (Técnico)
+      const panelTitle = document.getElementById('panelRightTitle');
+      const panelSub = document.getElementById('panelRightSubtitle');
+      const panelContent = document.getElementById('panelRightContent');
+
+      if (admin) {
+        panelTitle.textContent = 'Desempenho por Técnico Responsável';
+        panelSub.textContent = 'Quantidade de projetos, avanço médio e alertas de SLA por técnico';
+
+        const byOwner = {};
+        scopedProjects.forEach(p => {
+          const key = p.ownerNome || p.ownerUsername;
+          if (!byOwner[key]) byOwner[key] = { nome: key, total: 0, progSum: 0, stale: 0, saving: 0 };
+          byOwner[key].total++;
+          byOwner[key].progSum += Number(p.progresso || 0);
+          if (!isNA(p.savingNA)) byOwner[key].saving += Number(p.savingAnual || 0);
+          if (p.status !== 'Concluído' && daysSince(p.ultimaAtualizacao) > sla) byOwner[key].stale++;
+        });
+
+        const ownerList = Object.values(byOwner);
+        if (ownerList.length === 0) {
+          panelContent.innerHTML = `<div class="text-xs text-slate-400 text-center py-8">Sem dados para exibir.</div>`;
+        } else {
+          panelContent.innerHTML = ownerList.map(o => {
+            const avg = Math.round(o.progSum / o.total);
+            return `
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
+                <div>
+                  <div class="font-extrabold text-slate-900">${o.nome}</div>
+                  <div class="text-[11px] text-slate-500">${o.total} projeto(s) • Saving: ${formatBRL(o.saving)}</div>
+                </div>
+                <div class="text-right">
+                  <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold text-[11px]">Avanço: ${avg}%</span>
+                  ${o.stale > 0 ? `<div class="text-[10px] font-bold text-rose-600 mt-1">${o.stale} obsoleto(s)</div>` : `<div class="text-[10px] text-emerald-700 mt-1">Em dia</div>`}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      } else {
+        panelTitle.textContent = 'Cronograma dos Meus Projetos';
+        panelSub.textContent = 'Ordenado pelos prazos finais mais próximos';
+
+        const sortedDeadlines = [...scopedProjects].sort((a, b) => new Date(a.prazoFinal || '2099-12-31') - new Date(b.prazoFinal || '2099-12-31'));
+        if (sortedDeadlines.length === 0) {
+          panelContent.innerHTML = `<div class="text-xs text-slate-400 text-center py-8">Você ainda não possui projetos cadastrados.</div>`;
+        } else {
+          panelContent.innerHTML = sortedDeadlines.map(p => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
+              <div>
+                <div class="font-extrabold text-slate-900">${p.nome}</div>
+                <div class="text-[11px] text-slate-500">Prazo: <strong>${p.prazoFinal ? String(p.prazoFinal).slice(0, 10) : 'Não definido'}</strong></div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold">${p.progresso || 0}%</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      // Tabela Executiva
       const tbody = document.getElementById('auditTableBody');
       if (total === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Nenhum projeto cadastrado para exibir no dashboard gerencial.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Nenhum projeto disponível neste painel.</td></tr>`;
       } else {
-        tbody.innerHTML = state.projects.map(p => {
+        tbody.innerHTML = scopedProjects.map(p => {
           const days = daysSince(p.ultimaAtualizacao);
           const stale = p.status !== 'Concluído' && days > sla;
           return `
@@ -1107,7 +1451,8 @@
               <td class="py-3 px-4 font-semibold">${p.status}</td>
               <td class="py-3 px-4 font-bold">${p.progresso || 0}%</td>
               <td class="py-3 px-4">${p.prazoFinal ? String(p.prazoFinal).slice(0, 10) : 'Não definido'}</td>
-              <td class="py-3 px-4 font-bold text-emerald-700">${formatBRL(p.savingAnual)}</td>
+              <td class="py-3 px-4 text-slate-700">${formatInvestDisplay(p)}</td>
+              <td class="py-3 px-4 font-bold ${isNA(p.savingNA) ? 'text-slate-400' : 'text-emerald-700'}">${formatSavingDisplay(p)}</td>
               <td class="py-3 px-4 ${stale ? 'text-rose-600 font-bold' : 'text-slate-500'}">
                 ${new Date(p.ultimaAtualizacao).toLocaleDateString('pt-BR')} (${days}d)
               </td>
@@ -1116,38 +1461,74 @@
         }).join('');
       }
 
-      renderCharts();
+      renderDashboardCharts(scopedProjects, statusDist);
     }
 
-    function renderCharts() {
-      const labels = state.projects.map(p => p.nome.length > 22 ? p.nome.slice(0, 22) + '...' : p.nome);
-      const savings = state.projects.map(p => Number(p.savingAnual || 0));
-      const progs = state.projects.map(p => Number(p.progresso || 0));
-
-      if (chartSavingInstance) chartSavingInstance.destroy();
+    function renderDashboardCharts(projectsList, statusDist) {
+      if (chartStatusInstance) chartStatusInstance.destroy();
       if (chartProgressInstance) chartProgressInstance.destroy();
+      if (chartFinanceInstance) chartFinanceInstance.destroy();
 
-      const ctx1 = document.getElementById('chartSaving').getContext('2d');
-      chartSavingInstance = new Chart(ctx1, {
-        type: 'bar',
+      // 1. Gráfico de Status (Doughnut)
+      const ctxStatus = document.getElementById('chartStatus').getContext('2d');
+      chartStatusInstance = new Chart(ctxStatus, {
+        type: 'doughnut',
         data: {
-          labels,
-          datasets: [{ label: 'Saving Anual (R$)', data: savings, backgroundColor: '#059669', borderRadius: 6 }]
+          labels: Object.keys(statusDist),
+          datasets: [{
+            data: Object.values(statusDist),
+            backgroundColor: ['#94a3b8', '#0284c7', '#e11d48', '#059669'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
         },
-        options: { responsive: true, maintainAspectRatio: false }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
       });
 
-      const ctx2 = document.getElementById('chartProgress').getContext('2d');
-      chartProgressInstance = new Chart(ctx2, {
+      // 2. Gráfico de Avanço Físico (Barras Horizontais)
+      const labels = projectsList.map(p => p.nome.length > 26 ? p.nome.slice(0, 26) + '...' : p.nome);
+      const progs = projectsList.map(p => Number(p.progresso || 0));
+
+      const ctxProg = document.getElementById('chartProgress').getContext('2d');
+      chartProgressInstance = new Chart(ctxProg, {
         type: 'bar',
         data: {
           labels,
           datasets: [{ label: 'Avanço (%)', data: progs, backgroundColor: '#0284c7', borderRadius: 6 }]
         },
         options: {
+          indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { min: 0, max: 100 } }
+          scales: { x: { min: 0, max: 100 } },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // 3. Gráfico Financeiro (Apenas projetos com valores aplicáveis)
+      const finProjects = projectsList.filter(p => !isNA(p.investimentoNA) || !isNA(p.savingNA));
+      const finLabels = finProjects.map(p => p.nome.length > 20 ? p.nome.slice(0, 20) + '...' : p.nome);
+      const finInvest = finProjects.map(p => isNA(p.investimentoNA) ? 0 : Number(p.investimento || 0));
+      const finSaving = finProjects.map(p => isNA(p.savingNA) ? 0 : Number(p.savingAnual || 0));
+
+      const ctxFin = document.getElementById('chartFinance').getContext('2d');
+      chartFinanceInstance = new Chart(ctxFin, {
+        type: 'bar',
+        data: {
+          labels: finLabels,
+          datasets: [
+            { label: 'Investimento (R$)', data: finInvest, backgroundColor: '#64748b', borderRadius: 5 },
+            { label: 'Saving Anual (R$)', data: finSaving, backgroundColor: '#059669', borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
         }
       });
     }
@@ -1244,7 +1625,10 @@
       const headers = ['ID', 'Projeto', 'Unidade', 'Responsavel', 'Setor', 'Status', 'Avanco(%)', 'PrazoFinal', 'Investimento', 'SavingAnual', 'UltimaAtualizacao'];
       const rows = state.projects.map(p => [
         p.id, `"${p.nome}"`, p.unidade, `"${p.ownerNome}"`, `"${p.setor}"`,
-        p.status, p.progresso, p.prazoFinal, p.investimento, p.savingAnual, p.ultimaAtualizacao
+        p.status, p.progresso, p.prazoFinal,
+        isNA(p.investimentoNA) ? 'Nao Aplicavel' : p.investimento,
+        isNA(p.savingNA) ? 'Nao Aplicavel' : p.savingAnual,
+        p.ultimaAtualizacao
       ]);
       const csv = [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
