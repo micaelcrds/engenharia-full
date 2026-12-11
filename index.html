@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tutiplast — Engenharia FULL | Portal de Projetos</title>
+  <title>Tutiplast | Engenharia FULL | Portal de Projetos</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,9 @@
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-white to-emerald-50">
     <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-8 shadow-xl">
       <div class="flex items-center gap-3 mb-6">
-        <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm">
+        <img src="logo.png" alt="Logo Tutiplast" class="h-11 w-auto object-contain"
+             onerror="this.style.display='none'; document.getElementById('loginLogoFallback').classList.remove('hidden');" />
+        <div id="loginLogoFallback" class="hidden w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm">
           T
         </div>
         <div>
@@ -30,19 +32,30 @@
       </div>
 
       <p class="text-sm text-slate-600 mb-6">
-        Acesse com seu login corporativo para cadastrar projetos, atualizar resultados ou acompanhar o painel executivo.
+        Acesse com seu login para cadastrar projetos, atualizar resultados ou acompanhar o painel executivo.
       </p>
 
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Usuário</label>
-          <input id="loginUser" type="text" required placeholder="Ex: admin ou micael.peres"
+          <input id="loginUser" type="text" required placeholder="Digite seu usuário"
             class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
+
         <div>
           <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Senha</label>
-          <input id="loginPass" type="password" required placeholder="••••••••"
-            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div class="relative">
+            <input id="loginPass" type="password" required placeholder="Digite sua senha"
+              class="w-full pl-3.5 pr-11 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" onclick="togglePasswordVisibility('loginPass', 'eyeIconLogin')"
+              title="Mostrar ou ocultar senha"
+              class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 focus:outline-none">
+              <svg id="eyeIconLogin" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div id="loginError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2.5"></div>
@@ -52,31 +65,6 @@
           Entrar no Sistema
         </button>
       </form>
-
-      <!-- Configuração da URL do Google Apps Script -->
-      <div class="mt-6 pt-5 border-t border-slate-200">
-        <button type="button" onclick="toggleApiConfig()" class="text-xs font-semibold text-slate-500 hover:text-emerald-700 flex items-center gap-1.5">
-          <span>⚙️ Configurar Conexão Google Apps Script</span>
-          <span id="apiStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Local</span>
-        </button>
-        <div id="apiConfigBox" class="hidden mt-3 space-y-2">
-          <label class="block text-[11px] font-semibold text-slate-600">URL do Web App (Google Apps Script):</label>
-          <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <div class="flex gap-2">
-            <button type="button" onclick="saveApiUrl()" class="px-3 py-1.5 bg-slate-800 text-white text-xs font-semibold rounded-lg hover:bg-slate-900">
-              Salvar URL
-            </button>
-            <button type="button" onclick="clearApiUrl()" class="px-3 py-1.5 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-200">
-              Usar Modo Local
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="mt-4 text-[11px] text-slate-400 text-center">
-        Acesso inicial Admin: <strong class="text-slate-600">admin</strong> / <strong class="text-slate-600">tutiplast2026</strong>
-      </div>
     </div>
   </div>
 
@@ -86,7 +74,7 @@
     <!-- Faixa de Simulação de Visão (Quando Admin ativa "Visualizar como Técnico") -->
     <div id="viewAsBanner" class="hidden bg-amber-500 text-white px-4 py-2 text-xs font-bold flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <span>👁️ MODO DE VISUALIZAÇÃO COMO TÉCNICO ATIVO:</span>
+        <span>MODO DE VISUALIZAÇÃO COMO TÉCNICO ATIVO:</span>
         <span class="font-normal">Você está vendo a interface exatamente como um usuário técnico (sem botões de exclusão ou gestão do dashboard).</span>
       </div>
       <button onclick="toggleViewAsTech()" class="px-3 py-1 bg-white text-amber-800 rounded font-extrabold hover:bg-amber-50">
@@ -98,13 +86,15 @@
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg">
+          <img src="logo.png" alt="Logo Tutiplast" class="h-10 w-auto object-contain"
+               onerror="this.style.display='none'; document.getElementById('headerLogoFallback').classList.remove('hidden');" />
+          <div id="headerLogoFallback" class="hidden w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg">
             T
           </div>
-          <div>
+          <div class="border-l border-slate-200 pl-3">
             <div class="flex items-center gap-2">
               <h1 id="headerTitle" class="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">ENGENHARIA FULL</h1>
-              <span id="connectionPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Offline / Local</span>
+              <span id="connectionPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Conectado</span>
             </div>
             <p class="text-[11px] text-slate-500 hidden sm:block">Padronização de Andamento, Resultados e Fontes de Engenharia</p>
           </div>
@@ -113,11 +103,11 @@
         <!-- Controles do Usuário Logado -->
         <div class="flex items-center gap-2 sm:gap-3">
           <button id="btnToggleViewAs" onclick="toggleViewAsTech()" class="hidden px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-bold transition">
-            👁️ Visualizar como Técnico
+            Visualizar como Técnico
           </button>
 
-          <button onclick="syncData()" title="Sincronizar dados" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold">
-            🔄
+          <button onclick="syncData()" title="Sincronizar dados" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold">
+            Atualizar
           </button>
 
           <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
@@ -135,13 +125,13 @@
       <!-- Navegação por Abas -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-6 overflow-x-auto text-xs font-bold border-t border-slate-100">
         <button onclick="switchTab('projetos')" id="tab-projetos" class="py-3 border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap">
-          📁 Portfólio de Projetos
+          Portfólio de Projetos
         </button>
         <button onclick="switchTab('dashboard')" id="tab-dashboard" class="py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
-          📊 Dashboard Gerencial
+          Dashboard Gerencial
         </button>
         <button onclick="switchTab('admin')" id="tab-admin" class="hidden py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
-          🛡️ Administração (Técnicos & Parâmetros)
+          Administração (Técnicos e Parâmetros)
         </button>
       </div>
     </header>
@@ -178,9 +168,6 @@
 
         <!-- Estado Vazio (Inicialmente Zerado) -->
         <div id="emptyProjectsState" class="hidden bg-white border-2 border-dashed border-slate-300 rounded-2xl p-12 text-center">
-          <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl mx-auto mb-4">
-            📂
-          </div>
           <h2 class="text-lg font-extrabold text-slate-900 mb-1">Nenhum projeto cadastrado ainda</h2>
           <p class="text-sm text-slate-500 max-w-md mx-auto mb-6">
             O ambiente está zerado e pronto para uso. Clique no botão abaixo para cadastrar o primeiro projeto seguindo o padrão gerencial.
@@ -205,10 +192,10 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="openDashboardConfigModal()" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-lg">
-              ⚙️ Configurar Metas & SLA
+              Configurar Metas e SLA
             </button>
             <button onclick="exportProjectsCSV()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg">
-              📥 Exportar Relatório CSV
+              Exportar Relatório CSV
             </button>
           </div>
         </div>
@@ -236,7 +223,7 @@
           <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
             <div class="text-xs font-bold uppercase text-slate-400">Alertas de Obsolescência</div>
             <div id="kpiStale" class="text-3xl font-extrabold text-rose-600 mt-1">0</div>
-            <div id="kpiSlaInfo" class="text-xs text-slate-500 mt-1">Sem atualização há &gt; 15 dias</div>
+            <div id="kpiSlaInfo" class="text-xs text-slate-500 mt-1">Sem atualização há mais de 15 dias</div>
           </div>
         </div>
 
@@ -332,7 +319,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="sm:col-span-2">
             <label class="block font-bold text-slate-700 mb-1">Nome do Projeto *</label>
-            <input id="pfNome" type="text" required placeholder="Ex: Projeto Água Industrial — Redução de Ciclo"
+            <input id="pfNome" type="text" required placeholder="Ex: Projeto Água Industrial (Redução de Ciclo)"
               class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
           </div>
 
@@ -408,7 +395,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: DETALHES & FONTES BRUTAS (CAMADA 2) ==================== -->
+  <!-- ==================== MODAL: DETALHES E FONTES BRUTAS (CAMADA 2) ==================== -->
   <div id="projectDetailModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl">
       <div class="flex items-start justify-between pb-4 border-b border-slate-200 gap-4">
@@ -430,7 +417,7 @@
         </div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
           <div class="text-slate-500 font-semibold">Prazo Final</div>
-          <div id="detPrazo" class="text-sm font-extrabold text-slate-900 mt-1">-</div>
+          <div id="detPrazo" class="text-sm font-extrabold text-slate-900 mt-1">Não definido</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
           <div class="text-slate-500 font-semibold">Investimento</div>
@@ -453,7 +440,7 @@
         <div class="flex items-center justify-between">
           <div>
             <span class="text-[10px] font-bold uppercase text-indigo-700">Camada 2 • Repositório Técnico</span>
-            <h3 class="text-sm font-extrabold text-slate-900">Arquivos Brutos, Dashboards BI, Planilhas & Links</h3>
+            <h3 class="text-sm font-extrabold text-slate-900">Arquivos Brutos, Dashboards BI, Planilhas e Links</h3>
           </div>
         </div>
 
@@ -535,8 +522,17 @@
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Senha *</label>
-            <input id="usrPass" type="text" required placeholder="Senha de acesso"
-              class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            <div class="relative">
+              <input id="usrPass" type="password" required placeholder="Senha de acesso"
+                class="w-full pl-3 pr-9 py-2 rounded-lg border border-slate-300" />
+              <button type="button" onclick="togglePasswordVisibility('usrPass', 'eyeIconUsr')"
+                class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-slate-700">
+                <svg id="eyeIconUsr" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
         <div class="pt-3 flex justify-end gap-2">
@@ -577,238 +573,81 @@
 
   <!-- ==================== SCRIPT PRINCIPAL ==================== -->
   <script>
-    // Cole aqui a URL da sua implantação do Google Apps Script quando publicar:
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbw-nFSRelmbz70yPaPOJZxQD1d6288M4y6wMkXpVUq4_BKJau-tpYE31XRGnghoglRx/exec';
-
-    const STORAGE_KEYS = {
-      API_URL: 'eng_full_api_url',
-      SESSION: 'eng_full_session',
-      LOCAL_DB: 'eng_full_local_db_v1'
-    };
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw-nFSRelmbz70yPaPOJZxQD1d6288M4y6wMkXpVUq4_BKJau-tpYE31XRGnghoglRx/exec';
+    const SESSION_KEY = 'eng_full_session_v2';
 
     let state = {
-      apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_API_URL,
       user: null,
-      viewAsTech: false, // Permite ao Admin simular visão de Técnico
-      projects: [],      // Inicia 100% zerado!
+      viewAsTech: false,
+      projects: [],
       sources: [],
-      users: [
-        { username: 'admin', password: 'tutiplast2026', nome: 'Administrador Engenharia', setor: 'Engenharia / Gestão', role: 'admin', ativo: 'SIM' }
-      ],
+      users: [],
       config: {
         slaDias: 15,
         metaSavingAnual: 1000000,
-        tituloPortal: 'ENGENHARIA FULL — Gestão de Projetos'
+        tituloPortal: 'ENGENHARIA FULL'
       }
     };
 
     let chartSavingInstance = null;
     let chartProgressInstance = null;
 
-    // Inicialização
     window.addEventListener('DOMContentLoaded', () => {
-      updateApiBadge();
-      const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
+      const savedSession = localStorage.getItem(SESSION_KEY);
       if (savedSession) {
         try {
           state.user = JSON.parse(savedSession);
           enterApp();
         } catch (e) {
-          localStorage.removeItem(STORAGE_KEYS.SESSION);
+          localStorage.removeItem(SESSION_KEY);
         }
       }
     });
 
-    // ==================== CONEXÃO API / LOCAL STORAGE ====================
-    function toggleApiConfig() {
-      const box = document.getElementById('apiConfigBox');
-      document.getElementById('apiUrlInput').value = state.apiUrl || '';
-      box.classList.toggle('hidden');
-    }
-
-    function saveApiUrl() {
-      const url = document.getElementById('apiUrlInput').value.trim();
-      state.apiUrl = url;
-      localStorage.setItem(STORAGE_KEYS.API_URL, url);
-      updateApiBadge();
-      alert('URL do Google Apps Script salva com sucesso!');
-    }
-
-    function clearApiUrl() {
-      state.apiUrl = '';
-      localStorage.removeItem(STORAGE_KEYS.API_URL);
-      document.getElementById('apiUrlInput').value = '';
-      updateApiBadge();
-      alert('Modo Local ativado.');
-    }
-
-    function updateApiBadge() {
-      const badge = document.getElementById('apiStatusBadge');
-      const pill = document.getElementById('connectionPill');
-      if (state.apiUrl) {
-        badge.textContent = 'Apps Script Conectado';
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
-        if (pill) {
-          pill.textContent = 'Google Sheets Online';
-          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
-        }
+    function togglePasswordVisibility(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.innerHTML = `
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+        `;
       } else {
-        badge.textContent = 'Modo Local (Navegador)';
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800';
-        if (pill) {
-          pill.textContent = 'Armazenamento Local';
-          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800';
-        }
+        input.type = 'password';
+        icon.innerHTML = `
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        `;
       }
-    }
-
-    function loadLocalDB() {
-      const raw = localStorage.getItem(STORAGE_KEYS.LOCAL_DB);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        state.projects = parsed.projects || [];
-        state.sources = parsed.sources || [];
-        state.users = parsed.users || state.users;
-        state.config = { ...state.config, ...(parsed.config || {}) };
-      }
-    }
-
-    function persistLocalDB() {
-      localStorage.setItem(STORAGE_KEYS.LOCAL_DB, JSON.stringify({
-        projects: state.projects,
-        sources: state.sources,
-        users: state.users,
-        config: state.config
-      }));
     }
 
     async function apiCall(payload) {
-      if (!state.apiUrl) {
-        return handleLocalApi(payload);
+      const pill = document.getElementById('connectionPill');
+      if (pill) {
+        pill.textContent = 'Sincronizando...';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800';
       }
-      const res = await fetch(state.apiUrl, {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
-      return await res.json();
-    }
-
-    // Fallback local com as exatas mesmas regras de permissão do Code.gs
-    function handleLocalApi(payload) {
-      loadLocalDB();
-      const action = payload.action;
-
-      if (action === 'login') {
-        const u = state.users.find(x => x.username.toLowerCase() === String(payload.username).trim().toLowerCase());
-        if (!u || u.ativo !== 'SIM') return { ok: false, error: 'Usuário não encontrado ou inativo.' };
-        if (u.password !== payload.password) return { ok: false, error: 'Senha incorreta.' };
-        return { ok: true, user: { username: u.username, nome: u.nome, setor: u.setor, role: u.role } };
-      }
-
-      if (action === 'getAll') {
-        return { ok: true, projects: state.projects, sources: state.sources, users: state.users, config: state.config };
-      }
-
-      const actor = state.users.find(x => x.username.toLowerCase() === String(payload.actor).toLowerCase());
-      if (!actor) return { ok: false, error: 'Usuário não autenticado.' };
-
-      if (action === 'saveProject') {
-        const p = payload.project;
-        const now = new Date().toISOString();
-        if (p.id) {
-          const idx = state.projects.findIndex(x => x.id === p.id);
-          if (idx === -1) return { ok: false, error: 'Projeto não encontrado.' };
-          if (actor.role !== 'admin' && state.projects[idx].ownerUsername.toLowerCase() !== actor.username.toLowerCase()) {
-            return { ok: false, error: 'Permissão negada: você só pode editar seu próprio projeto.' };
-          }
-          state.projects[idx] = {
-            ...state.projects[idx],
-            ...p,
-            ultimaAtualizacao: now,
-            atualizadoPor: actor.nome
-          };
-        } else {
-          state.projects.push({
-            id: 'PRJ-' + Date.now(),
-            ...p,
-            ownerUsername: actor.username,
-            ownerNome: actor.nome,
-            ultimaAtualizacao: now,
-            atualizadoPor: actor.nome
-          });
-        }
-        persistLocalDB();
-        return { ok: true, projects: state.projects, sources: state.sources, users: state.users, config: state.config };
-      }
-
-      if (action === 'deleteProject') {
-        if (actor.role !== 'admin') return { ok: false, error: 'Apenas Admin pode deletar projetos.' };
-        state.projects = state.projects.filter(x => x.id !== payload.projectId);
-        state.sources = state.sources.filter(x => x.projectId !== payload.projectId);
-        persistLocalDB();
-        return { ok: true, projects: state.projects, sources: state.sources, users: state.users, config: state.config };
-      }
-
-      if (action === 'saveSource') {
-        const s = payload.source;
-        const proj = state.projects.find(x => x.id === s.projectId);
-        if (!proj) return { ok: false, error: 'Projeto não encontrado.' };
-        if (actor.role !== 'admin' && proj.ownerUsername.toLowerCase() !== actor.username.toLowerCase()) {
-          return { ok: false, error: 'Permissão negada para anexar fontes neste projeto.' };
-        }
-        const now = new Date().toISOString();
-        state.sources.push({
-          id: 'SRC-' + Date.now(),
-          ...s,
-          criadoEm: now,
-          criadoPor: actor.nome
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
         });
-        proj.ultimaAtualizacao = now;
-        proj.atualizadoPor = actor.nome;
-        persistLocalDB();
-        return { ok: true, projects: state.projects, sources: state.sources, users: state.users, config: state.config };
-      }
-
-      if (action === 'deleteSource') {
-        const proj = state.projects.find(x => x.id === payload.projectId);
-        if (proj && actor.role !== 'admin' && proj.ownerUsername.toLowerCase() !== actor.username.toLowerCase()) {
-          return { ok: false, error: 'Permissão negada.' };
+        const data = await res.json();
+        if (pill) {
+          pill.textContent = 'Online';
+          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
         }
-        state.sources = state.sources.filter(x => x.id !== payload.sourceId);
-        persistLocalDB();
-        return { ok: true, projects: state.projects, sources: state.sources, users: state.users, config: state.config };
-      }
-
-      if (action === 'saveUser') {
-        if (actor.role !== 'admin') return { ok: false, error: 'Apenas Admin.' };
-        const u = payload.user;
-        const idx = state.users.findIndex(x => x.username.toLowerCase() === u.username.toLowerCase());
-        if (idx >= 0) {
-          state.users[idx] = { ...state.users[idx], ...u, ativo: 'SIM' };
-        } else {
-          state.users.push({ ...u, ativo: 'SIM' });
+        return data;
+      } catch (err) {
+        if (pill) {
+          pill.textContent = 'Erro de Conexão';
+          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800';
         }
-        persistLocalDB();
-        return { ok: true, projects: state.projects, sources: state.sources, users: state.users, config: state.config };
-      }
-
-      if (action === 'deleteUser') {
-        if (actor.role !== 'admin') return { ok: false, error: 'Apenas Admin.' };
-        if (payload.username.toLowerCase() === 'admin') return { ok: false, error: 'Não é possível excluir o admin padrão.' };
-        state.users = state.users.filter(x => x.username.toLowerCase() !== payload.username.toLowerCase());
-        persistLocalDB();
-        return { ok: true, projects: state.projects, sources: state.sources, users: state.users, config: state.config };
-      }
-
-      if (action === 'saveConfig') {
-        if (actor.role !== 'admin') return { ok: false, error: 'Apenas Admin.' };
-        state.config = { ...state.config, ...payload.config };
-        persistLocalDB();
-        return { ok: true, projects: state.projects, sources: state.sources, users: state.users, config: state.config };
+        throw err;
       }
     }
 
-    // ==================== AUTENTICAÇÃO & PERMISSÕES ====================
+    // ==================== AUTENTICAÇÃO E PERMISSÕES ====================
     async function handleLogin(e) {
       e.preventDefault();
       const username = document.getElementById('loginUser').value.trim();
@@ -828,11 +667,11 @@
         } else {
           state.user = res.user;
           state.viewAsTech = false;
-          localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(res.user));
+          localStorage.setItem(SESSION_KEY, JSON.stringify(res.user));
           enterApp();
         }
       } catch (err) {
-        errBox.textContent = 'Erro de conexão com a API: ' + err.message;
+        errBox.textContent = 'Não foi possível conectar ao servidor. Verifique sua internet ou a implantação do Apps Script.';
         errBox.classList.remove('hidden');
       } finally {
         btn.disabled = false;
@@ -843,12 +682,11 @@
     function logout() {
       state.user = null;
       state.viewAsTech = false;
-      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      localStorage.removeItem(SESSION_KEY);
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
     }
 
-    // Retorna o papel efetivo considerando o botão "Visualizar como Técnico"
     function isEffectiveAdmin() {
       return state.user && state.user.role === 'admin' && !state.viewAsTech;
     }
@@ -869,7 +707,6 @@
     async function enterApp() {
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
-      updateApiBadge();
       applyRoleUI();
       await syncData();
     }
@@ -883,23 +720,18 @@
         ? 'Administrador'
         : (isRealAdmin ? 'Admin (Visão Técnico)' : 'Técnico • ' + (state.user.setor || 'Engenharia'));
 
-      // Botão para Admin alternar visão de Técnico
       const btnViewAs = document.getElementById('btnToggleViewAs');
       if (isRealAdmin) {
         btnViewAs.classList.remove('hidden');
-        btnViewAs.textContent = state.viewAsTech ? '🛡️ Voltar para Admin' : '👁️ Visualizar como Técnico';
+        btnViewAs.textContent = state.viewAsTech ? 'Voltar para Admin' : 'Visualizar como Técnico';
       } else {
         btnViewAs.classList.add('hidden');
       }
 
-      // Faixa superior de aviso
       document.getElementById('viewAsBanner').classList.toggle('hidden', !state.viewAsTech);
-
-      // Aba de Administração e Barra de Gestão do Dashboard (apenas Admin efetivo)
       document.getElementById('tab-admin').classList.toggle('hidden', !effectiveAdmin);
       document.getElementById('adminDashboardBar').classList.toggle('hidden', !effectiveAdmin);
 
-      // Se estava na aba admin e mudou para visão técnico, volta para projetos
       if (!effectiveAdmin && !document.getElementById('view-admin').classList.contains('hidden')) {
         switchTab('projetos');
       }
@@ -999,15 +831,14 @@
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${statusColors[p.status] || 'bg-slate-100 text-slate-700'}">
                   ${p.status}
                 </span>
-                ${isStale ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">⚠️ Obsoleto (${days}d)</span>` : ''}
+                ${isStale ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">Obsoleto (${days}d)</span>` : ''}
               </div>
 
               <h3 class="font-extrabold text-slate-900 text-sm mb-1 line-clamp-2">${p.nome}</h3>
               <p class="text-[11px] text-slate-500 mb-3">
-                👤 <strong>${p.ownerNome}</strong> • ${p.unidade}
+                Responsável: <strong>${p.ownerNome}</strong> • ${p.unidade}
               </p>
 
-              <!-- Barra de Progresso -->
               <div class="mb-3">
                 <div class="flex justify-between text-[11px] font-bold mb-1">
                   <span class="text-slate-500">Avanço Físico</span>
@@ -1025,7 +856,7 @@
                 </div>
                 <div>
                   <span class="text-slate-400 block">Prazo Final</span>
-                  <strong class="text-slate-800">${p.prazoFinal || '-'}</strong>
+                  <strong class="text-slate-800">${p.prazoFinal ? String(p.prazoFinal).slice(0, 10) : 'Não definido'}</strong>
                 </div>
               </div>
             </div>
@@ -1033,20 +864,20 @@
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
               <button onclick="openProjectDetail('${p.id}')"
                 class="flex-1 py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                Abrir & Fontes (${srcCount})
+                Abrir e Fontes (${srcCount})
               </button>
 
               ${editable ? `
-                <button onclick="openProjectFormModal('${p.id}')" title="Editar meu projeto"
+                <button onclick="openProjectFormModal('${p.id}')" title="Editar projeto"
                   class="py-2 px-3 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold">
-                  ✏️
+                  Editar
                 </button>
               ` : ''}
 
               ${canDelete ? `
-                <button onclick="confirmDeleteProject('${p.id}')" title="Excluir projeto (Admin)"
+                <button onclick="confirmDeleteProject('${p.id}')" title="Excluir projeto"
                   class="py-2 px-3 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
-                  🗑️
+                  Excluir
                 </button>
               ` : ''}
             </div>
@@ -1138,7 +969,7 @@
       document.getElementById('detStatusBadge').textContent = p.status;
       document.getElementById('detOwnerBadge').textContent = `Responsável: ${p.ownerNome} (${p.setor})`;
       document.getElementById('detProgress').textContent = `${p.progresso || 0}%`;
-      document.getElementById('detPrazo').textContent = p.prazoFinal || '-';
+      document.getElementById('detPrazo').textContent = p.prazoFinal ? String(p.prazoFinal).slice(0, 10) : 'Não definido';
       document.getElementById('detInvest').textContent = formatBRL(p.investimento);
       document.getElementById('detSaving').textContent = formatBRL(p.savingAnual);
       document.getElementById('detResumo').textContent = p.resumo || 'Sem resumo cadastrado.';
@@ -1173,11 +1004,11 @@
           <div class="flex items-center gap-2">
             <button type="button" onclick="openEmbedPreview('${s.titulo.replace(/'/g, "\\'")}', '${s.url}')"
               class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">
-              👁️ Embed
+              Visualizar Embed
             </button>
             <a href="${s.url}" target="_blank" rel="noopener noreferrer"
               class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">
-              ↗ Abrir Link
+              Abrir Link
             </a>
             ${editable ? `
               <button type="button" onclick="handleDeleteSource('${s.id}', '${projectId}')"
@@ -1260,9 +1091,8 @@
       document.getElementById('kpiMetaProgress').textContent = `${pctMeta}% da meta anual (${formatBRL(meta)})`;
       document.getElementById('kpiInvest').textContent = formatBRL(sumInvest);
       document.getElementById('kpiStale').textContent = staleCount;
-      document.getElementById('kpiSlaInfo').textContent = `SLA configurado: > ${sla} dias sem reporte`;
+      document.getElementById('kpiSlaInfo').textContent = `SLA configurado: acima de ${sla} dias sem reporte`;
 
-      // Tabela Executiva
       const tbody = document.getElementById('auditTableBody');
       if (total === 0) {
         tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Nenhum projeto cadastrado para exibir no dashboard gerencial.</td></tr>`;
@@ -1276,7 +1106,7 @@
               <td class="py-3 px-4 text-slate-600">${p.ownerNome}</td>
               <td class="py-3 px-4 font-semibold">${p.status}</td>
               <td class="py-3 px-4 font-bold">${p.progresso || 0}%</td>
-              <td class="py-3 px-4">${p.prazoFinal || '-'}</td>
+              <td class="py-3 px-4">${p.prazoFinal ? String(p.prazoFinal).slice(0, 10) : 'Não definido'}</td>
               <td class="py-3 px-4 font-bold text-emerald-700">${formatBRL(p.savingAnual)}</td>
               <td class="py-3 px-4 ${stale ? 'text-rose-600 font-bold' : 'text-slate-500'}">
                 ${new Date(p.ultimaAtualizacao).toLocaleDateString('pt-BR')} (${days}d)
@@ -1322,14 +1152,14 @@
       });
     }
 
-    // ==================== GESTÃO DE USUÁRIOS & CONFIG (ADMIN) ====================
+    // ==================== GESTÃO DE USUÁRIOS E CONFIG (ADMIN) ====================
     function renderUsersTable() {
       const tbody = document.getElementById('usersTableBody');
       tbody.innerHTML = state.users.map(u => `
         <tr class="hover:bg-slate-50">
           <td class="py-3 px-4 font-bold text-slate-900">${u.username}</td>
           <td class="py-3 px-4">${u.nome}</td>
-          <td class="py-3 px-4 text-slate-600">${u.setor || '-'}</td>
+          <td class="py-3 px-4 text-slate-600">${u.setor || 'Engenharia'}</td>
           <td class="py-3 px-4">
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-700'}">
               ${u.role === 'admin' ? 'Administrador' : 'Técnico'}
@@ -1351,6 +1181,7 @@
       document.getElementById('usrUsername').value = '';
       document.getElementById('usrNome').value = '';
       document.getElementById('usrPass').value = '';
+      document.getElementById('usrPass').type = 'password';
       document.getElementById('userModal').classList.remove('hidden');
     }
 
