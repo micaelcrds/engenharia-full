@@ -551,6 +551,18 @@
 
               <!-- Formulário de Envio de Mensagem e Anexos -->
               <form id="chatSendForm" onsubmit="handleSendComment(event)" class="p-4 border-t border-slate-200 bg-white space-y-2.5 text-xs">
+                <!-- Pré-visualização da Atualização Citada (Estilo WhatsApp) -->
+                <div id="chatReplyBanner" class="hidden flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-100 border-l-4 border-emerald-600 text-xs">
+                  <div class="min-w-0 flex-1">
+                    <div id="chatReplyHeader" class="text-[11px] font-extrabold text-emerald-800 truncate"></div>
+                    <div id="chatReplyPreviewText" class="text-[11px] text-slate-600 line-clamp-2 mt-0.5"></div>
+                  </div>
+                  <button type="button" onclick="clearChatReply()" title="Cancelar resposta"
+                    class="text-slate-400 hover:text-rose-600 font-bold text-sm px-1 leading-none">
+                    &times;
+                  </button>
+                </div>
+
                 <div class="flex flex-col sm:flex-row gap-2">
                   <textarea id="chatMessageInput" rows="2" placeholder="Escreva um comentário, orientação ou resposta..."
                     class="flex-1 px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
@@ -824,6 +836,7 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbw-nFSRelmbz70yPaPOJZxQD1d6288M4y6wMkXpVUq4_BKJau-tpYE31XRGnghoglRx/exec';
     const SESSION_KEY = 'eng_full_session_v4';
+    const REPLY_PREFIX = '[[REPLY_HIST:';
 
     let state = {
       user: null,
@@ -835,6 +848,7 @@
       users: [],
       activeDetailProjectId: null,
       activeChatProjectId: null,
+      activeReplyContext: null,
       config: {
         slaDias: 15,
         metaSavingAnual: 1000000,
@@ -972,6 +986,7 @@
       state.user = null;
       state.activeDetailProjectId = null;
       state.activeChatProjectId = null;
+      state.activeReplyContext = null;
       localStorage.removeItem(SESSION_KEY);
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
@@ -1044,22 +1059,18 @@
       document.getElementById('loggedUserName').textContent = state.user.nome;
       document.getElementById('loggedUserRole').textContent = roleLabel;
 
-      // Aba Administração disponível apenas para Gestão (Admin e Gestor)
       document.getElementById('tab-admin').classList.toggle('hidden', !gestao);
       document.getElementById('tab-dashboard').textContent = gestao ? 'Dashboard Gerencial' : 'Meu Dashboard';
 
-      // Gestor não cria projetos
       const allowCreate = canCreateProject();
       document.getElementById('btnNewProject').classList.toggle('hidden', !allowCreate);
       document.getElementById('btnNewProjectEmpty').classList.toggle('hidden', !allowCreate);
 
-      // Permissão de Concluído apenas para Admin
       const optConcluido = document.getElementById('optConcluido');
       const hint = document.getElementById('statusAdminHint');
       if (optConcluido) optConcluido.disabled = !admin;
       if (hint) hint.classList.toggle('hidden', admin);
 
-      // Filtro de Técnico no Dashboard: habilitado para Gestão e fixo no próprio usuário para Técnico
       const techSelect = document.getElementById('dashFilterTechnician');
       if (techSelect) {
         techSelect.disabled = !gestao;
@@ -1168,6 +1179,80 @@
       return u ? u.nome : username;
     }
 
+    // ==================== CODIFICAÇÃO E DECODIFICAÇÃO DE RESPOSTA NO CHAT ====================
+    function encodeReplyMessage(replyCtx, plainMessage) {
+      if (!replyCtx) return plainMessage;
+      const meta = JSON.stringify({
+        histId: replyCtx.histId,
+        autorNome: replyCtx.autorNome,
+        dataHora: replyCtx.dataHora,
+        resumo: replyCtx.resumo
+      });
+      return `${REPLY_PREFIX}${meta}]]\n${plainMessage}`;
+    }
+
+    function parseCommentMessage(rawMsg) {
+      const str = String(rawMsg || '');
+      if (str.startsWith(REPLY_PREFIX)) {
+        const endIdx = str.indexOf(']]\n');
+        if (endIdx !== -1) {
+          const jsonPart = str.slice(REPLY_PREFIX.length, endIdx);
+          const bodyPart = str.slice(endIdx + 3);
+          try {
+            const replyMeta = JSON.parse(jsonPart);
+            return { reply: replyMeta, text: bodyPart };
+          } catch (e) {
+            return { reply: null, text: str };
+          }
+        }
+      }
+      return { reply: null, text: str };
+    }
+
+    function replyToHistoryEntry(projectId, histId) {
+      const h = state.history.find(x => String(x.id) === String(histId));
+      if (!h) return;
+
+      const dt = h.dataHora ? new Date(h.dataHora).toLocaleString('pt-BR') : '';
+      const rawDesc = String(h.descricao || '').replace(/\s+/g, ' ').trim();
+      const shortSummary = rawDesc.length > 140 ? rawDesc.slice(0, 140) + '...' : rawDesc;
+
+      state.activeReplyContext = {
+        projectId: String(projectId),
+        histId: String(h.id),
+        autorNome: h.autorNome || 'Técnico',
+        dataHora: dt,
+        resumo: shortSummary || `${h.status} • ${h.progresso}%`
+      };
+
+      switchTab('comentarios');
+      selectChatProject(projectId);
+      renderReplyBanner();
+
+      const input = document.getElementById('chatMessageInput');
+      if (input) input.focus();
+    }
+
+    function clearChatReply() {
+      state.activeReplyContext = null;
+      renderReplyBanner();
+    }
+
+    function renderReplyBanner() {
+      const banner = document.getElementById('chatReplyBanner');
+      if (!banner) return;
+
+      if (!state.activeReplyContext || String(state.activeReplyContext.projectId) !== String(state.activeChatProjectId)) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const ctx = state.activeReplyContext;
+      document.getElementById('chatReplyHeader').textContent = `Respondendo à atualização ${ctx.histId} • ${ctx.autorNome} (${ctx.dataHora})`;
+      document.getElementById('chatReplyPreviewText').textContent = ctx.resumo;
+      banner.classList.remove('hidden');
+    }
+
     // ==================== NOTIFICAÇÕES ====================
     function getMyNotifications() {
       if (!state.user) return [];
@@ -1189,7 +1274,6 @@
         badge.classList.add('hidden');
       }
 
-      // Atualiza também contador de comentários não lidos na aba Comentários
       const unreadComments = unread.filter(n => n.tipo === 'comentario');
       const comBadge = document.getElementById('commentsTabBadge');
       if (unreadComments.length > 0) {
@@ -1647,7 +1731,7 @@
       document.getElementById('srcProjectId').value = p.id;
       closeEmbedPreview();
 
-      renderHistoryList(p.id);
+      renderHistoryList(p.id, canChat);
       renderSourcesList(p.id, editable);
 
       ['projetos', 'dashboard', 'comentarios', 'admin'].forEach(t => {
@@ -1664,7 +1748,7 @@
       switchTab('projetos');
     }
 
-    function renderHistoryList(projectId) {
+    function renderHistoryList(projectId, canChat = false) {
       const list = document.getElementById('historyList');
       const entries = state.history
         .filter(h => String(h.projectId) === String(projectId))
@@ -1679,25 +1763,35 @@
         const dt = h.dataHora ? new Date(h.dataHora).toLocaleString('pt-BR') : '';
         const viewUrl = h.anexoUrl || h.downloadUrl;
         const formattedDesc = escapeHtml(h.descricao || '');
+        const safeProjId = escapeHtml(String(projectId));
+        const safeHistId = escapeHtml(String(h.id));
+
         return `
           <div class="p-3.5 rounded-xl border border-slate-200 bg-white text-xs flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div class="space-y-1.5 flex-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px] font-bold">${h.id}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px] font-bold">${safeHistId}</span>
                 <span class="text-[11px] font-bold text-slate-700">${dt}</span>
                 <span class="text-[11px] text-slate-500">por <strong>${escapeHtml(h.autorNome)}</strong></span>
                 <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">${h.status} • ${h.progresso}%</span>
               </div>
               <p class="text-slate-700 whitespace-pre-line leading-relaxed">${formattedDesc}</p>
             </div>
-            ${viewUrl ? `
-              <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${viewUrl ? `
                 <a href="${viewUrl}" target="_blank" rel="noopener noreferrer"
                   class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">
                   Visualizar Anexo ${h.anexoNome ? '(' + escapeHtml(h.anexoNome) + ')' : ''}
                 </a>
-              </div>
-            ` : ''}
+              ` : ''}
+              ${canChat ? `
+                <button type="button" onclick="replyToHistoryEntry('${safeProjId}', '${safeHistId}')"
+                  title="Comentar sobre esta atualização"
+                  class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] transition">
+                  Comentar
+                </button>
+              ` : ''}
+            </div>
           </div>
         `;
       }).join('');
@@ -1853,6 +1947,7 @@
             .filter(c => String(c.projectId) === String(p.id))
             .sort((a, b) => new Date(b.dataHora) - new Date(a.dataHora));
           const lastMsg = projComments[0];
+          const parsedLast = lastMsg ? parseCommentMessage(lastMsg.mensagem) : null;
           const unreadCount = myNotifs.filter(n =>
             String(n.projectId) === String(p.id) &&
             n.tipo === 'comentario' &&
@@ -1868,7 +1963,7 @@
               </div>
               <div class="text-[11px] text-slate-500 mt-0.5">Resp.: ${escapeHtml(p.ownerNome)}</div>
               <div class="text-[11px] text-slate-400 truncate mt-1">
-                ${lastMsg ? `${escapeHtml(lastMsg.autorNome)}: ${escapeHtml(lastMsg.mensagem || 'Anexo enviado')}` : 'Nenhuma mensagem ainda'}
+                ${lastMsg ? `${escapeHtml(lastMsg.autorNome)}: ${escapeHtml((parsedLast && parsedLast.text) || 'Anexo enviado')}` : 'Nenhuma mensagem ainda'}
               </div>
             </div>
           `;
@@ -1879,8 +1974,10 @@
         const stillAccessible = accessibleProjects.some(p => String(p.id) === String(state.activeChatProjectId));
         if (stillAccessible) {
           renderActiveChatMessages(state.activeChatProjectId);
+          renderReplyBanner();
         } else {
           state.activeChatProjectId = null;
+          state.activeReplyContext = null;
           document.getElementById('chatActivePane').classList.add('hidden');
           document.getElementById('chatEmptyPlaceholder').classList.remove('hidden');
         }
@@ -1888,6 +1985,9 @@
     }
 
     async function selectChatProject(projectId) {
+      if (state.activeReplyContext && String(state.activeReplyContext.projectId) !== String(projectId)) {
+        state.activeReplyContext = null;
+      }
       state.activeChatProjectId = projectId;
       renderCommentsInbox();
 
@@ -1945,6 +2045,19 @@
         const roleTag = String(m.autorRole || '').toLowerCase() === 'gestor'
           ? 'Gestor'
           : (String(m.autorRole || '').toLowerCase() === 'admin' ? 'Admin' : 'Técnico');
+        const parsed = parseCommentMessage(m.mensagem);
+
+        const quotedBlockHtml = parsed.reply ? `
+          <div onclick="openProjectDetail('${escapeHtml(String(projectId))}')" title="Ver atualização no histórico do projeto"
+            class="mb-2 p-2 rounded-lg border-l-4 cursor-pointer transition ${isMine ? 'bg-emerald-700/70 border-white text-emerald-50 hover:bg-emerald-700' : 'bg-slate-100 border-emerald-600 text-slate-700 hover:bg-slate-200/70'}">
+            <div class="text-[10px] font-extrabold ${isMine ? 'text-white' : 'text-emerald-800'}">
+              ${escapeHtml(parsed.reply.histId)} • ${escapeHtml(parsed.reply.autorNome)}
+            </div>
+            <div class="text-[10px] line-clamp-2 mt-0.5 opacity-90">
+              ${escapeHtml(parsed.reply.resumo)}
+            </div>
+          </div>
+        ` : '';
 
         return `
           <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
@@ -1953,7 +2066,8 @@
                 <strong>${escapeHtml(m.autorNome)} (${roleTag})</strong>
                 <span>${dt}</span>
               </div>
-              ${m.mensagem ? `<p class="whitespace-pre-line leading-relaxed">${escapeHtml(m.mensagem)}</p>` : ''}
+              ${quotedBlockHtml}
+              ${parsed.text ? `<p class="whitespace-pre-line leading-relaxed">${escapeHtml(parsed.text)}</p>` : ''}
               ${viewUrl ? `
                 <div class="mt-2 pt-2 border-t ${isMine ? 'border-emerald-500' : 'border-slate-100'}">
                   <a href="${viewUrl}" target="_blank" rel="noopener noreferrer"
@@ -1990,9 +2104,15 @@
 
       try {
         const attachment = await fileToBase64Payload('chatFileInput');
+        const replyCtx = (state.activeReplyContext && String(state.activeReplyContext.projectId) === String(state.activeChatProjectId))
+          ? state.activeReplyContext
+          : null;
+        const finalMessage = encodeReplyMessage(replyCtx, msgText);
+
         const comment = {
           projectId: state.activeChatProjectId,
-          mensagem: msgText,
+          replyHistId: replyCtx ? replyCtx.histId : '',
+          mensagem: finalMessage,
           anexoNome: linkUrl ? 'Link Externo' : '',
           anexoUrl: linkUrl
         };
@@ -2011,6 +2131,8 @@
         document.getElementById('chatMessageInput').value = '';
         document.getElementById('chatFileInput').value = '';
         document.getElementById('chatLinkInput').value = '';
+        state.activeReplyContext = null;
+        renderReplyBanner();
         applyStateFromResponse(res);
       } catch (err) {
         alert(err.message);
