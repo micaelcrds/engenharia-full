@@ -84,8 +84,32 @@
           </div>
         </div>
 
-        <!-- Controles do Usuário Logado -->
+        <!-- Controles do Usuário Logado e Notificações -->
         <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Sino de Notificações -->
+          <div class="relative">
+            <button type="button" onclick="toggleNotifDropdown()" title="Notificações"
+              class="relative p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              <span id="notifBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center shadow">
+                0
+              </span>
+            </button>
+
+            <!-- Dropdown de Notificações -->
+            <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-2xl z-50 overflow-hidden">
+              <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+                <span class="text-xs font-extrabold">Notificações</span>
+                <button type="button" onclick="markAllNotificationsAsRead()" class="text-[11px] font-bold text-emerald-400 hover:underline">
+                  Marcar todas como lidas
+                </button>
+              </div>
+              <div id="notifList" class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+            </div>
+          </div>
+
           <button onclick="syncData()" title="Sincronizar dados" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold">
             Atualizar
           </button>
@@ -110,6 +134,10 @@
         <button onclick="switchTab('dashboard')" id="tab-dashboard" class="py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
           Dashboard Gerencial
         </button>
+        <button onclick="switchTab('comentarios')" id="tab-comentarios" class="py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
+          <span>Comentários</span>
+          <span id="commentsTabBadge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
+        </button>
         <button onclick="switchTab('admin')" id="tab-admin" class="hidden py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
           Administração (Técnicos e Parâmetros)
         </button>
@@ -128,7 +156,7 @@
 
             <select id="filterOwner" onchange="renderProjects()" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
               <option value="all">Todos os Projetos</option>
-              <option value="mine">Apenas Meus Projetos</option>
+              <option value="mine">Meus Projetos e Colaborações</option>
             </select>
 
             <select id="filterStatus" onchange="renderProjects()" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
@@ -140,7 +168,7 @@
             </select>
           </div>
 
-          <button onclick="openProjectFormModal()"
+          <button id="btnNewProject" onclick="openProjectFormModal()"
             class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shadow-sm flex items-center justify-center gap-2 transition">
             <span class="text-base leading-none">+</span> Novo Projeto
           </button>
@@ -152,7 +180,7 @@
           <p class="text-sm text-slate-500 max-w-md mx-auto mb-6">
             O ambiente está pronto para uso. Clique no botão abaixo para cadastrar o primeiro projeto seguindo o padrão gerencial.
           </p>
-          <button onclick="openProjectFormModal()"
+          <button id="btnNewProjectEmpty" onclick="openProjectFormModal()"
             class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shadow-sm">
             + Cadastrar Primeiro Projeto
           </button>
@@ -175,7 +203,7 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-6 card-shadow">
           <div class="flex items-start justify-between pb-4 border-b border-slate-200 gap-4">
             <div>
-              <div class="flex items-center gap-2 mb-1">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
                 <span id="detStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Status</span>
                 <span id="detOwnerBadge" class="text-xs font-semibold text-slate-500">Responsável</span>
               </div>
@@ -209,6 +237,26 @@
             <div id="detAuditMeta" class="text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-200"></div>
           </div>
 
+          <!-- ==================== COLABORADORES DO PROJETO ==================== -->
+          <div class="bg-sky-50/60 border border-sky-200 p-4 rounded-xl text-xs mb-8 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase text-sky-700">Equipe do Projeto</span>
+                <h3 class="text-sm font-extrabold text-slate-900">Colaboradores com Permissão de Edição</h3>
+              </div>
+              <div id="collabAddControls" class="hidden flex items-center gap-2">
+                <select id="collabUserSelect" class="px-3 py-1.5 rounded-lg border border-sky-300 bg-white text-xs">
+                  <option value="">Selecionar técnico...</option>
+                </select>
+                <button type="button" onclick="handleAddCollaborator()"
+                  class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">
+                  + Convidar
+                </button>
+              </div>
+            </div>
+            <div id="collaboratorsBadgesList" class="flex flex-wrap items-center gap-2"></div>
+          </div>
+
           <!-- ==================== HISTÓRICO DE ATUALIZAÇÕES ==================== -->
           <div class="space-y-3 mb-8">
             <div>
@@ -216,7 +264,7 @@
               <h3 class="text-sm font-extrabold text-slate-900">Histórico de Atualizações do Projeto</h3>
             </div>
 
-            <!-- Formulário para Novo Registro no Histórico (Dono ou Admin) -->
+            <!-- Formulário para Novo Registro no Histórico (Dono, Colaborador ou Admin) -->
             <form id="historyForm" onsubmit="handleAddHistory(event)" class="hidden bg-emerald-50/60 border border-emerald-200 p-4 rounded-xl space-y-3 text-xs">
               <input type="hidden" id="histProjectId" />
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
@@ -304,7 +352,7 @@
         </div>
       </section>
 
-      <!-- ==================== ABA 2: DASHBOARD GERENCIAL (ADMIN vs TÉCNICO) ==================== -->
+      <!-- ==================== ABA 2: DASHBOARD GERENCIAL (GESTÃO vs TÉCNICO) ==================== -->
       <section id="view-dashboard" class="hidden space-y-6">
 
         <!-- Cabeçalho Contextual do Dashboard -->
@@ -416,7 +464,7 @@
           </div>
         </div>
 
-        <!-- Linha 3: Gráfico Financeiro + Ranking por Técnico (Admin) ou Cronograma (Técnico) -->
+        <!-- Linha 3: Gráfico Financeiro + Ranking por Técnico (Gestão) ou Cronograma (Técnico) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
             <h3 class="text-sm font-extrabold text-slate-800 mb-1">Investimento vs. Saving Anual (R$)</h3>
@@ -458,16 +506,82 @@
         </div>
       </section>
 
-      <!-- ==================== ABA 3: ADMINISTRAÇÃO (USUÁRIOS TÉCNICOS) ==================== -->
+      <!-- ==================== ABA 3: COMENTÁRIOS (CAIXA DE ENTRADA GESTÃO x TÉCNICO) ==================== -->
+      <section id="view-comentarios" class="hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 card-shadow overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[580px]">
+          
+          <!-- Lista de Projetos / Conversas (Caixa de Entrada) -->
+          <div class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col bg-slate-50/60">
+            <div class="p-4 border-b border-slate-200 bg-white">
+              <span class="text-[10px] font-bold uppercase text-emerald-700">Comunicação Direta</span>
+              <h2 class="text-sm font-extrabold text-slate-900">Caixa de Entrada por Projeto</h2>
+              <input id="chatSearchInput" oninput="renderCommentsInbox()" type="text" placeholder="Filtrar projeto..."
+                class="mt-2.5 w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div id="commentsThreadList" class="flex-1 overflow-y-auto divide-y divide-slate-200"></div>
+          </div>
+
+          <!-- Painel de Mensagens do Projeto Selecionado -->
+          <div class="lg:col-span-8 flex flex-col bg-white">
+            <div id="chatEmptyPlaceholder" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-extrabold text-lg mb-3">
+                @
+              </div>
+              <h3 class="text-sm font-extrabold text-slate-900">Selecione um projeto ao lado</h3>
+              <p class="text-xs text-slate-500 max-w-sm mt-1">
+                Acompanhe orientações da Gestão, envie respostas técnicas e compartilhe fotos, documentos ou links.
+              </p>
+            </div>
+
+            <div id="chatActivePane" class="hidden flex-1 flex flex-col h-full">
+              <!-- Cabeçalho do Chat -->
+              <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+                <div>
+                  <h3 id="chatProjectTitle" class="text-sm font-extrabold text-slate-900">Projeto</h3>
+                  <p id="chatProjectSubtitle" class="text-[11px] text-slate-500">Responsável e colaboradores</p>
+                </div>
+                <button type="button" id="btnChatOpenProject"
+                  class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold">
+                  Abrir Projeto
+                </button>
+              </div>
+
+              <!-- Histórico de Mensagens -->
+              <div id="chatMessagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3 max-h-[380px] bg-slate-50/30"></div>
+
+              <!-- Formulário de Envio de Mensagem e Anexos -->
+              <form id="chatSendForm" onsubmit="handleSendComment(event)" class="p-4 border-t border-slate-200 bg-white space-y-2.5 text-xs">
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <textarea id="chatMessageInput" rows="2" placeholder="Escreva um comentário, orientação ou resposta..."
+                    class="flex-1 px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                  <button type="submit" id="btnSendComment"
+                    class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0">
+                    Enviar
+                  </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input id="chatFileInput" type="file"
+                    class="text-[11px] text-slate-600 bg-slate-50 p-1 rounded-lg border border-slate-200 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:font-bold file:bg-slate-700 file:text-white" />
+                  <input id="chatLinkInput" type="url" placeholder="Anexar link externo opcional (https://...)"
+                    class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px]" />
+                </div>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==================== ABA 4: ADMINISTRAÇÃO (SOMENTE GESTÃO: ADMIN E GESTOR) ==================== -->
       <section id="view-admin" class="hidden space-y-6">
         <div class="bg-white p-6 rounded-xl border border-slate-200 card-shadow">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 class="text-base font-extrabold text-slate-900">Cadastro de Técnicos e Administradores</h2>
-              <p class="text-xs text-slate-500">Crie logins individuais para cada técnico alimentar e editar seus próprios projetos.</p>
+              <h2 class="text-base font-extrabold text-slate-900">Cadastro de Técnicos, Gestores e Administradores</h2>
+              <p class="text-xs text-slate-500">Gerencie os acessos da equipe técnica e da gestão.</p>
             </div>
             <button onclick="openUserModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg">
-              + Novo Usuário / Técnico
+              + Novo Usuário
             </button>
           </div>
 
@@ -623,7 +737,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: GERENCIAR USUÁRIO (ADMIN) ==================== -->
+  <!-- ==================== MODAL: GERENCIAR USUÁRIO (GESTÃO) ==================== -->
   <div id="userModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-slate-200">
@@ -651,6 +765,7 @@
             <label class="block font-bold text-slate-700 mb-1">Perfil de Acesso</label>
             <select id="usrRole" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
               <option value="tecnico">Técnico</option>
+              <option value="gestor">Gestor</option>
               <option value="admin">Administrador</option>
             </select>
           </div>
@@ -677,7 +792,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: CONFIGURAÇÃO DO DASHBOARD (ADMIN) ==================== -->
+  <!-- ==================== MODAL: CONFIGURAÇÃO DO DASHBOARD (GESTÃO) ==================== -->
   <div id="dashboardConfigModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-slate-200">
@@ -708,15 +823,18 @@
   <!-- ==================== SCRIPT PRINCIPAL ==================== -->
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbw-nFSRelmbz70yPaPOJZxQD1d6288M4y6wMkXpVUq4_BKJau-tpYE31XRGnghoglRx/exec';
-    const SESSION_KEY = 'eng_full_session_v3';
+    const SESSION_KEY = 'eng_full_session_v4';
 
     let state = {
       user: null,
       projects: [],
       history: [],
       sources: [],
+      comments: [],
+      notifications: [],
       users: [],
       activeDetailProjectId: null,
+      activeChatProjectId: null,
       config: {
         slaDias: 15,
         metaSavingAnual: 1000000,
@@ -738,6 +856,16 @@
           localStorage.removeItem(SESSION_KEY);
         }
       }
+
+      document.addEventListener('click', (e) => {
+        const drop = document.getElementById('notifDropdown');
+        if (drop && !drop.classList.contains('hidden')) {
+          const btnArea = drop.parentElement;
+          if (!btnArea.contains(e.target)) {
+            drop.classList.add('hidden');
+          }
+        }
+      });
     });
 
     function togglePasswordVisibility(inputId, iconId) {
@@ -843,19 +971,58 @@
     function logout() {
       state.user = null;
       state.activeDetailProjectId = null;
+      state.activeChatProjectId = null;
       localStorage.removeItem(SESSION_KEY);
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
     }
 
+    function getUserRole() {
+      return state.user ? String(state.user.role || '').trim().toLowerCase() : '';
+    }
+
     function isAdmin() {
-      return state.user && state.user.role === 'admin';
+      return getUserRole() === 'admin';
+    }
+
+    function isGestor() {
+      return getUserRole() === 'gestor';
+    }
+
+    function isGestao() {
+      return isAdmin() || isGestor();
+    }
+
+    function getCollaboratorsArray(project) {
+      if (!project || !project.colaboradores) return [];
+      return String(project.colaboradores)
+        .split(',')
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean);
+    }
+
+    function isUserInvolvedInProject(project) {
+      if (!state.user || !project) return false;
+      const u = String(state.user.username || '').trim().toLowerCase();
+      if (String(project.ownerUsername || '').trim().toLowerCase() === u) return true;
+      return getCollaboratorsArray(project).includes(u);
     }
 
     function canEditProject(project) {
-      if (!state.user) return false;
+      if (!state.user || !project) return false;
       if (isAdmin()) return true;
-      return String(project.ownerUsername).toLowerCase() === String(state.user.username).toLowerCase();
+      if (isGestor()) return false;
+      return isUserInvolvedInProject(project);
+    }
+
+    function canCreateProject() {
+      return isAdmin() || getUserRole() === 'tecnico';
+    }
+
+    function canAccessProjectChat(project) {
+      if (!state.user || !project) return false;
+      if (isGestao()) return true;
+      return isUserInvolvedInProject(project);
     }
 
     async function enterApp() {
@@ -867,13 +1034,24 @@
 
     function applyRoleUI() {
       const admin = isAdmin();
-      document.getElementById('loggedUserName').textContent = state.user.nome;
-      document.getElementById('loggedUserRole').textContent = admin
-        ? 'Administrador'
-        : 'Técnico • ' + (state.user.setor || 'Engenharia');
+      const gestao = isGestao();
+      const role = getUserRole();
 
-      document.getElementById('tab-admin').classList.toggle('hidden', !admin);
-      document.getElementById('tab-dashboard').textContent = admin ? 'Dashboard Gerencial' : 'Meu Dashboard';
+      let roleLabel = 'Técnico • ' + (state.user.setor || 'Engenharia');
+      if (role === 'admin') roleLabel = 'Administrador';
+      else if (role === 'gestor') roleLabel = 'Gestor • ' + (state.user.setor || 'Gestão');
+
+      document.getElementById('loggedUserName').textContent = state.user.nome;
+      document.getElementById('loggedUserRole').textContent = roleLabel;
+
+      // Aba Administração disponível apenas para Gestão (Admin e Gestor)
+      document.getElementById('tab-admin').classList.toggle('hidden', !gestao);
+      document.getElementById('tab-dashboard').textContent = gestao ? 'Dashboard Gerencial' : 'Meu Dashboard';
+
+      // Gestor não cria projetos
+      const allowCreate = canCreateProject();
+      document.getElementById('btnNewProject').classList.toggle('hidden', !allowCreate);
+      document.getElementById('btnNewProjectEmpty').classList.toggle('hidden', !allowCreate);
 
       // Permissão de Concluído apenas para Admin
       const optConcluido = document.getElementById('optConcluido');
@@ -881,53 +1059,68 @@
       if (optConcluido) optConcluido.disabled = !admin;
       if (hint) hint.classList.toggle('hidden', admin);
 
-      // Filtro de Técnico no Dashboard: habilitado para Admin e fixo no próprio usuário para Técnico
+      // Filtro de Técnico no Dashboard: habilitado para Gestão e fixo no próprio usuário para Técnico
       const techSelect = document.getElementById('dashFilterTechnician');
       if (techSelect) {
-        techSelect.disabled = !admin;
+        techSelect.disabled = !gestao;
       }
+    }
+
+    function applyStateFromResponse(res) {
+      if (!res || !res.ok) return;
+      state.projects = res.projects || [];
+      state.history = res.history || [];
+      state.sources = res.sources || [];
+      state.comments = res.comments || [];
+      state.notifications = res.notifications || [];
+      state.users = res.users || state.users;
+      state.config = { ...state.config, ...(res.config || {}) };
+      document.getElementById('headerTitle').textContent = state.config.tituloPortal || 'ENGENHARIA FULL';
+      populateDashboardFilterOptions();
+      renderAll();
     }
 
     async function syncData() {
       const res = await apiCall({ action: 'getAll' });
-      if (res && res.ok) {
-        state.projects = res.projects || [];
-        state.history = res.history || [];
-        state.sources = res.sources || [];
-        state.users = res.users || state.users;
-        state.config = { ...state.config, ...(res.config || {}) };
-        document.getElementById('headerTitle').textContent = state.config.tituloPortal || 'ENGENHARIA FULL';
-        populateDashboardFilterOptions();
-        renderAll();
-      }
+      applyStateFromResponse(res);
     }
 
     function renderAll() {
+      renderNotifications();
       renderProjects();
       renderDashboard();
-      if (isAdmin()) renderUsersTable();
+      renderCommentsInbox();
+      if (isGestao()) renderUsersTable();
       if (state.activeDetailProjectId && !document.getElementById('view-detail').classList.contains('hidden')) {
         openProjectDetail(state.activeDetailProjectId);
       }
     }
 
     function switchTab(tab) {
+      if (tab === 'admin' && !isGestao()) {
+        alert('Acesso restrito à Gestão.');
+        return;
+      }
+
       state.activeDetailProjectId = null;
       document.getElementById('view-detail').classList.add('hidden');
       closeEmbedPreview();
 
-      ['projetos', 'dashboard', 'admin'].forEach(t => {
+      ['projetos', 'dashboard', 'comentarios', 'admin'].forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('tab-' + t);
         if (t === tab) {
-          btn.className = 'py-3 border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap';
+          btn.className = 'py-3 border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap flex items-center gap-1.5';
         } else {
-          btn.className = 'py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap';
+          btn.className = 'py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5';
         }
       });
+
       if (tab === 'dashboard') {
         populateDashboardFilterOptions();
         renderDashboard();
+      } else if (tab === 'comentarios') {
+        renderCommentsInbox();
       }
     }
 
@@ -970,6 +1163,113 @@
         .replace(/'/g, '&#39;');
     }
 
+    function getUserDisplayName(username) {
+      const u = state.users.find(x => String(x.username).toLowerCase() === String(username).toLowerCase());
+      return u ? u.nome : username;
+    }
+
+    // ==================== NOTIFICAÇÕES ====================
+    function getMyNotifications() {
+      if (!state.user) return [];
+      const me = String(state.user.username || '').trim().toLowerCase();
+      return state.notifications
+        .filter(n => String(n.targetUsername || '').trim().toLowerCase() === me)
+        .sort((a, b) => new Date(b.dataHora) - new Date(a.dataHora));
+    }
+
+    function renderNotifications() {
+      const myNotifs = getMyNotifications();
+      const unread = myNotifs.filter(n => String(n.lida).toUpperCase() !== 'SIM');
+
+      const badge = document.getElementById('notifBadge');
+      if (unread.length > 0) {
+        badge.textContent = unread.length > 99 ? '99+' : unread.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      // Atualiza também contador de comentários não lidos na aba Comentários
+      const unreadComments = unread.filter(n => n.tipo === 'comentario');
+      const comBadge = document.getElementById('commentsTabBadge');
+      if (unreadComments.length > 0) {
+        comBadge.textContent = unreadComments.length;
+        comBadge.classList.remove('hidden');
+      } else {
+        comBadge.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('notifList');
+      if (myNotifs.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-slate-400 italic">Nenhuma notificação no momento.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = myNotifs.slice(0, 30).map(n => {
+        const isUnread = String(n.lida).toUpperCase() !== 'SIM';
+        const dt = n.dataHora ? new Date(n.dataHora).toLocaleString('pt-BR') : '';
+        const typeColors = {
+          'comentario': 'bg-indigo-100 text-indigo-800',
+          'colaborador': 'bg-sky-100 text-sky-800',
+          'projeto': 'bg-emerald-100 text-emerald-800',
+          'atualizacao': 'bg-amber-100 text-amber-800',
+          'fonte': 'bg-purple-100 text-purple-800'
+        };
+        return `
+          <div onclick="handleNotificationClick('${n.id}', '${n.projectId}', '${n.tipo}')"
+            class="p-3 cursor-pointer hover:bg-slate-50 transition ${isUnread ? 'bg-emerald-50/60' : 'bg-white'}">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${typeColors[n.tipo] || 'bg-slate-100 text-slate-700'}">
+                ${escapeHtml(n.tipo)}
+              </span>
+              <span class="text-[10px] text-slate-400">${dt}</span>
+            </div>
+            <p class="text-slate-800 ${isUnread ? 'font-bold' : 'font-normal'}">${escapeHtml(n.mensagem)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleNotifDropdown() {
+      const drop = document.getElementById('notifDropdown');
+      drop.classList.toggle('hidden');
+    }
+
+    async function handleNotificationClick(notifId, projectId, tipo) {
+      document.getElementById('notifDropdown').classList.add('hidden');
+      const targetNotif = state.notifications.find(n => String(n.id) === String(notifId));
+      if (targetNotif && String(targetNotif.lida).toUpperCase() !== 'SIM') {
+        targetNotif.lida = 'SIM';
+        renderNotifications();
+        apiCall({ action: 'markNotificationsRead', notifIds: [notifId], actor: state.user.username })
+          .then(res => applyStateFromResponse(res))
+          .catch(() => {});
+      }
+
+      if (projectId) {
+        if (tipo === 'comentario') {
+          switchTab('comentarios');
+          selectChatProject(projectId);
+        } else {
+          openProjectDetail(projectId);
+        }
+      }
+    }
+
+    async function markAllNotificationsAsRead() {
+      const myNotifs = getMyNotifications();
+      const unreadIds = myNotifs
+        .filter(n => String(n.lida).toUpperCase() !== 'SIM')
+        .map(n => n.id);
+      if (unreadIds.length === 0) return;
+
+      myNotifs.forEach(n => { n.lida = 'SIM'; });
+      renderNotifications();
+
+      const res = await apiCall({ action: 'markNotificationsRead', notifIds: unreadIds, actor: state.user.username });
+      applyStateFromResponse(res);
+    }
+
     // ==================== PORTFÓLIO DE PROJETOS ====================
     function renderProjects() {
       const grid = document.getElementById('projectsGrid');
@@ -984,7 +1284,7 @@
           String(p.nome).toLowerCase().includes(search) ||
           String(p.ownerNome).toLowerCase().includes(search) ||
           String(p.unidade).toLowerCase().includes(search);
-        const matchOwner = filterOwner === 'all' || String(p.ownerUsername).toLowerCase() === String(state.user.username).toLowerCase();
+        const matchOwner = filterOwner === 'all' || isUserInvolvedInProject(p);
         const matchStatus = filterStatus === 'all' || p.status === filterStatus;
         return matchText && matchOwner && matchStatus;
       });
@@ -1008,6 +1308,7 @@
         const canDelete = isAdmin();
         const srcCount = state.sources.filter(s => String(s.projectId) === String(p.id)).length;
         const histCount = state.history.filter(h => String(h.projectId) === String(p.id)).length;
+        const collabs = getCollaboratorsArray(p);
 
         const statusColors = {
           'Concluído': 'bg-emerald-100 text-emerald-800',
@@ -1026,9 +1327,10 @@
                 ${isStale ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">Obsoleto (${days}d)</span>` : ''}
               </div>
 
-              <h3 class="font-extrabold text-slate-900 text-sm mb-1 line-clamp-2">${p.nome}</h3>
+              <h3 class="font-extrabold text-slate-900 text-sm mb-1 line-clamp-2">${escapeHtml(p.nome)}</h3>
               <p class="text-[11px] text-slate-500 mb-3">
-                Responsável: <strong>${p.ownerNome}</strong> • ${p.unidade}
+                Responsável: <strong>${escapeHtml(p.ownerNome)}</strong> • ${escapeHtml(p.unidade)}
+                ${collabs.length > 0 ? `<span class="block text-sky-700 font-semibold mt-0.5">+ ${collabs.length} colaborador(es)</span>` : ''}
               </p>
 
               <div class="mb-3">
@@ -1078,8 +1380,13 @@
       }).join('');
     }
 
-    // ==================== CRUD DE PROJETOS ====================
+    // ==================== CRUD DE PROJETOS E COLABORADORES ====================
     function openProjectFormModal(projectId = null) {
+      if (isGestor()) {
+        alert('O perfil Gestor possui acesso somente de visualização e comentários.');
+        return;
+      }
+
       const form = document.getElementById('projectForm');
       form.reset();
       document.getElementById('pfId').value = '';
@@ -1093,7 +1400,7 @@
         const p = state.projects.find(x => String(x.id) === String(projectId));
         if (!p) return;
         if (!canEditProject(p)) {
-          alert('Você só tem permissão para editar projetos criados por você.');
+          alert('Você só tem permissão para editar projetos próprios ou em que atua como colaborador.');
           return;
         }
         document.getElementById('projectFormTitle').textContent = 'Atualizar Andamento e Resultados';
@@ -1128,6 +1435,11 @@
 
     async function handleSaveProject(e) {
       e.preventDefault();
+      if (isGestor()) {
+        alert('Permissão negada para o perfil Gestor.');
+        return;
+      }
+
       const status = document.getElementById('pfStatus').value;
       if (status === 'Concluído' && !isAdmin()) {
         alert('Apenas o Administrador tem permissão para alterar o status para Concluído.');
@@ -1165,12 +1477,8 @@
           alert(res.error);
           return;
         }
-        state.projects = res.projects;
-        state.history = res.history || [];
-        state.sources = res.sources || [];
         closeModal('projectFormModal');
-        populateDashboardFilterOptions();
-        renderAll();
+        applyStateFromResponse(res);
       } catch (err) {
         alert(err.message);
       } finally {
@@ -1181,20 +1489,110 @@
 
     async function confirmDeleteProject(projectId) {
       if (!isAdmin()) return;
-      if (!confirm('Tem certeza que deseja excluir este projeto, seu histórico e seus anexos?')) return;
+      if (!confirm('Tem certeza que deseja excluir este projeto, seu histórico, comentários e anexos?')) return;
       const res = await apiCall({ action: 'deleteProject', projectId, actor: state.user.username });
       if (!res.ok) {
         alert(res.error);
         return;
       }
-      state.projects = res.projects;
-      state.history = res.history || [];
-      state.sources = res.sources || [];
       if (String(state.activeDetailProjectId) === String(projectId)) {
         closeProjectDetailView();
       }
-      populateDashboardFilterOptions();
-      renderAll();
+      applyStateFromResponse(res);
+    }
+
+    function renderCollaboratorsSection(project, editable) {
+      const collabs = getCollaboratorsArray(project);
+      const ownerU = String(project.ownerUsername || '').trim().toLowerCase();
+
+      const addControls = document.getElementById('collabAddControls');
+      addControls.classList.toggle('hidden', !editable);
+
+      if (editable) {
+        const select = document.getElementById('collabUserSelect');
+        const availableUsers = state.users.filter(u => {
+          const uname = String(u.username || '').trim().toLowerCase();
+          const role = String(u.role || '').trim().toLowerCase();
+          const active = String(u.ativo || '').trim().toUpperCase() === 'SIM';
+          return active && role === 'tecnico' && uname !== ownerU && !collabs.includes(uname);
+        });
+
+        select.innerHTML = '<option value="">Selecionar técnico...</option>' +
+          availableUsers.map(u => `<option value="${escapeHtml(u.username)}">${escapeHtml(u.nome)} (${escapeHtml(u.username)})</option>`).join('');
+      }
+
+      const badgesContainer = document.getElementById('collaboratorsBadgesList');
+      const ownerBadge = `
+        <span class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold">
+          Responsável: ${escapeHtml(project.ownerNome)}
+        </span>
+      `;
+
+      if (collabs.length === 0) {
+        badgesContainer.innerHTML = ownerBadge + `<span class="text-slate-500 italic text-[11px]">Nenhum colaborador adicional convidado.</span>`;
+        return;
+      }
+
+      const collabBadges = collabs.map(uname => {
+        const displayName = getUserDisplayName(uname);
+        return `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 text-[11px] font-bold">
+            <span>${escapeHtml(displayName)}</span>
+            ${editable ? `
+              <button type="button" onclick="handleRemoveCollaborator('${escapeHtml(uname)}')"
+                title="Remover colaborador" class="text-sky-700 hover:text-rose-700 font-extrabold ml-0.5">
+                &times;
+              </button>
+            ` : ''}
+          </span>
+        `;
+      }).join('');
+
+      badgesContainer.innerHTML = ownerBadge + collabBadges;
+    }
+
+    async function handleAddCollaborator() {
+      const projectId = state.activeDetailProjectId;
+      const p = state.projects.find(x => String(x.id) === String(projectId));
+      if (!p || !canEditProject(p)) return;
+
+      const selectedUser = document.getElementById('collabUserSelect').value;
+      if (!selectedUser) {
+        alert('Selecione um técnico para convidar.');
+        return;
+      }
+
+      const updatedCollabs = [...getCollaboratorsArray(p), selectedUser];
+      const res = await apiCall({
+        action: 'updateCollaborators',
+        projectId: p.id,
+        collaborators: updatedCollabs,
+        actor: state.user.username
+      });
+      if (!res.ok) {
+        alert(res.error);
+        return;
+      }
+      applyStateFromResponse(res);
+    }
+
+    async function handleRemoveCollaborator(usernameToRemove) {
+      const projectId = state.activeDetailProjectId;
+      const p = state.projects.find(x => String(x.id) === String(projectId));
+      if (!p || !canEditProject(p)) return;
+
+      const updatedCollabs = getCollaboratorsArray(p).filter(u => u !== String(usernameToRemove).toLowerCase());
+      const res = await apiCall({
+        action: 'updateCollaborators',
+        projectId: p.id,
+        collaborators: updatedCollabs,
+        actor: state.user.username
+      });
+      if (!res.ok) {
+        alert(res.error);
+        return;
+      }
+      applyStateFromResponse(res);
     }
 
     // ==================== DETALHES EM PÁGINA INTEIRA, HISTÓRICO E FONTES ====================
@@ -1216,8 +1614,16 @@
 
       const editable = canEditProject(p);
       const canDelete = isAdmin();
+      const canChat = canAccessProjectChat(p);
+
       const actionsContainer = document.getElementById('detHeaderActions');
       actionsContainer.innerHTML = `
+        ${canChat ? `
+          <button type="button" onclick="switchTab('comentarios'); selectChatProject('${p.id}')"
+            class="px-3.5 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold">
+            Ir para Comentários
+          </button>
+        ` : ''}
         ${editable ? `
           <button type="button" onclick="openProjectFormModal('${p.id}')"
             class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold">
@@ -1232,6 +1638,8 @@
         ` : ''}
       `;
 
+      renderCollaboratorsSection(p, editable);
+
       document.getElementById('historyForm').classList.toggle('hidden', !editable);
       document.getElementById('histProjectId').value = p.id;
 
@@ -1242,8 +1650,7 @@
       renderHistoryList(p.id);
       renderSourcesList(p.id, editable);
 
-      // Alterna para a visualização em página inteira
-      ['projetos', 'dashboard', 'admin'].forEach(t => {
+      ['projetos', 'dashboard', 'comentarios', 'admin'].forEach(t => {
         document.getElementById('view-' + t).classList.add('hidden');
       });
       document.getElementById('view-detail').classList.remove('hidden');
@@ -1278,7 +1685,7 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px] font-bold">${h.id}</span>
                 <span class="text-[11px] font-bold text-slate-700">${dt}</span>
-                <span class="text-[11px] text-slate-500">por <strong>${h.autorNome}</strong></span>
+                <span class="text-[11px] text-slate-500">por <strong>${escapeHtml(h.autorNome)}</strong></span>
                 <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">${h.status} • ${h.progresso}%</span>
               </div>
               <p class="text-slate-700 whitespace-pre-line leading-relaxed">${formattedDesc}</p>
@@ -1287,7 +1694,7 @@
               <div class="flex items-center gap-2 shrink-0">
                 <a href="${viewUrl}" target="_blank" rel="noopener noreferrer"
                   class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">
-                  Visualizar Anexo ${h.anexoNome ? '(' + h.anexoNome + ')' : ''}
+                  Visualizar Anexo ${h.anexoNome ? '(' + escapeHtml(h.anexoNome) + ')' : ''}
                 </a>
               </div>
             ` : ''}
@@ -1317,14 +1724,10 @@
           alert(res.error);
           return;
         }
-        state.projects = res.projects;
-        state.history = res.history || [];
         document.getElementById('histDesc').value = '';
         document.getElementById('histFile').value = '';
         document.getElementById('histLinkUrl').value = '';
-        renderHistoryList(entry.projectId);
-        renderProjects();
-        renderDashboard();
+        applyStateFromResponse(res);
       } catch (err) {
         alert(err.message);
       } finally {
@@ -1345,9 +1748,9 @@
       list.innerHTML = items.map(s => `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-white text-xs">
           <div>
-            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-[10px] mr-2">${s.tipo}</span>
-            <strong class="text-slate-800">${s.titulo}</strong>
-            <div class="text-[11px] text-slate-400 truncate max-w-md mt-0.5">${s.url}</div>
+            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-[10px] mr-2">${escapeHtml(s.tipo)}</span>
+            <strong class="text-slate-800">${escapeHtml(s.titulo)}</strong>
+            <div class="text-[11px] text-slate-400 truncate max-w-md mt-0.5">${escapeHtml(s.url)}</div>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="openEmbedPreview('${String(s.titulo).replace(/'/g, "\\'")}', '${s.url}')"
@@ -1395,14 +1798,10 @@
           alert(res.error);
           return;
         }
-        state.projects = res.projects;
-        state.sources = res.sources;
         document.getElementById('srcTitulo').value = '';
         document.getElementById('srcUrl').value = '';
         document.getElementById('srcFile').value = '';
-        renderSourcesList(source.projectId, true);
-        renderProjects();
-        renderDashboard();
+        applyStateFromResponse(res);
       } catch (err) {
         alert(err.message);
       } finally {
@@ -1417,10 +1816,7 @@
         alert(res.error);
         return;
       }
-      state.sources = res.sources;
-      renderSourcesList(projectId, true);
-      renderProjects();
-      renderDashboard();
+      applyStateFromResponse(res);
     }
 
     function openEmbedPreview(title, url) {
@@ -1434,17 +1830,207 @@
       document.getElementById('embedPreviewContainer').classList.add('hidden');
     }
 
+    // ==================== ABA COMENTÁRIOS (CAIXA DE ENTRADA GESTÃO x TÉCNICO) ====================
+    function renderCommentsInbox() {
+      if (!state.user) return;
+      const search = (document.getElementById('chatSearchInput').value || '').toLowerCase();
+      const accessibleProjects = state.projects.filter(p => canAccessProjectChat(p));
+      const myNotifs = getMyNotifications();
+
+      const filtered = accessibleProjects.filter(p => {
+        return !search ||
+          String(p.nome).toLowerCase().includes(search) ||
+          String(p.ownerNome).toLowerCase().includes(search);
+      });
+
+      const threadList = document.getElementById('commentsThreadList');
+      if (filtered.length === 0) {
+        threadList.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 italic">Nenhum projeto disponível para conversa.</div>`;
+      } else {
+        threadList.innerHTML = filtered.map(p => {
+          const isSelected = String(state.activeChatProjectId) === String(p.id);
+          const projComments = state.comments
+            .filter(c => String(c.projectId) === String(p.id))
+            .sort((a, b) => new Date(b.dataHora) - new Date(a.dataHora));
+          const lastMsg = projComments[0];
+          const unreadCount = myNotifs.filter(n =>
+            String(n.projectId) === String(p.id) &&
+            n.tipo === 'comentario' &&
+            String(n.lida).toUpperCase() !== 'SIM'
+          ).length;
+
+          return `
+            <div onclick="selectChatProject('${p.id}')"
+              class="p-3.5 cursor-pointer transition ${isSelected ? 'bg-emerald-50 border-l-4 border-emerald-600' : 'hover:bg-white'}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-extrabold text-xs text-slate-900 line-clamp-1">${escapeHtml(p.nome)}</div>
+                ${unreadCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold shrink-0">${unreadCount}</span>` : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Resp.: ${escapeHtml(p.ownerNome)}</div>
+              <div class="text-[11px] text-slate-400 truncate mt-1">
+                ${lastMsg ? `${escapeHtml(lastMsg.autorNome)}: ${escapeHtml(lastMsg.mensagem || 'Anexo enviado')}` : 'Nenhuma mensagem ainda'}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (state.activeChatProjectId) {
+        const stillAccessible = accessibleProjects.some(p => String(p.id) === String(state.activeChatProjectId));
+        if (stillAccessible) {
+          renderActiveChatMessages(state.activeChatProjectId);
+        } else {
+          state.activeChatProjectId = null;
+          document.getElementById('chatActivePane').classList.add('hidden');
+          document.getElementById('chatEmptyPlaceholder').classList.remove('hidden');
+        }
+      }
+    }
+
+    async function selectChatProject(projectId) {
+      state.activeChatProjectId = projectId;
+      renderCommentsInbox();
+
+      const myUnreadForProject = getMyNotifications()
+        .filter(n =>
+          String(n.projectId) === String(projectId) &&
+          n.tipo === 'comentario' &&
+          String(n.lida).toUpperCase() !== 'SIM'
+        )
+        .map(n => n.id);
+
+      if (myUnreadForProject.length > 0) {
+        state.notifications.forEach(n => {
+          if (myUnreadForProject.includes(n.id)) n.lida = 'SIM';
+        });
+        renderNotifications();
+        renderCommentsInbox();
+        apiCall({ action: 'markNotificationsRead', notifIds: myUnreadForProject, actor: state.user.username })
+          .then(res => applyStateFromResponse(res))
+          .catch(() => {});
+      }
+    }
+
+    function renderActiveChatMessages(projectId) {
+      const p = state.projects.find(x => String(x.id) === String(projectId));
+      if (!p) return;
+
+      document.getElementById('chatEmptyPlaceholder').classList.add('hidden');
+      document.getElementById('chatActivePane').classList.remove('hidden');
+
+      document.getElementById('chatProjectTitle').textContent = p.nome;
+      const collabs = getCollaboratorsArray(p).map(getUserDisplayName);
+      document.getElementById('chatProjectSubtitle').textContent =
+        `Responsável: ${p.ownerNome}` + (collabs.length > 0 ? ` • Colaboradores: ${collabs.join(', ')}` : '');
+
+      const btnOpen = document.getElementById('btnChatOpenProject');
+      btnOpen.onclick = () => openProjectDetail(p.id);
+
+      const messages = state.comments
+        .filter(c => String(c.projectId) === String(projectId))
+        .sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora));
+
+      const container = document.getElementById('chatMessagesContainer');
+      const me = String(state.user.username || '').trim().toLowerCase();
+
+      if (messages.length === 0) {
+        container.innerHTML = `<div class="text-center text-xs text-slate-400 italic py-12">Nenhuma mensagem neste projeto ainda. Inicie a conversa abaixo.</div>`;
+        return;
+      }
+
+      container.innerHTML = messages.map(m => {
+        const isMine = String(m.autorUsername || '').trim().toLowerCase() === me;
+        const dt = m.dataHora ? new Date(m.dataHora).toLocaleString('pt-BR') : '';
+        const viewUrl = m.anexoUrl || m.downloadUrl;
+        const roleTag = String(m.autorRole || '').toLowerCase() === 'gestor'
+          ? 'Gestor'
+          : (String(m.autorRole || '').toLowerCase() === 'admin' ? 'Admin' : 'Técnico');
+
+        return `
+          <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
+            <div class="max-w-[82%] rounded-2xl p-3.5 text-xs border ${isMine ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-800 border-slate-200 card-shadow'}">
+              <div class="flex items-center justify-between gap-3 mb-1 text-[10px] ${isMine ? 'text-emerald-100' : 'text-slate-500'}">
+                <strong>${escapeHtml(m.autorNome)} (${roleTag})</strong>
+                <span>${dt}</span>
+              </div>
+              ${m.mensagem ? `<p class="whitespace-pre-line leading-relaxed">${escapeHtml(m.mensagem)}</p>` : ''}
+              ${viewUrl ? `
+                <div class="mt-2 pt-2 border-t ${isMine ? 'border-emerald-500' : 'border-slate-100'}">
+                  <a href="${viewUrl}" target="_blank" rel="noopener noreferrer"
+                    class="inline-block px-2.5 py-1 rounded-lg font-bold text-[11px] ${isMine ? 'bg-white text-emerald-800 hover:bg-emerald-50' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}">
+                    Visualizar Anexo ${m.anexoNome ? '(' + escapeHtml(m.anexoNome) + ')' : ''}
+                  </a>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function handleSendComment(e) {
+      e.preventDefault();
+      if (!state.activeChatProjectId) return;
+
+      const msgText = document.getElementById('chatMessageInput').value.trim();
+      const linkUrl = document.getElementById('chatLinkInput').value.trim();
+      const fileInput = document.getElementById('chatFileInput');
+      const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
+
+      if (!msgText && !linkUrl && !hasFile) {
+        alert('Escreva uma mensagem, anexe um arquivo ou informe um link.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSendComment');
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+
+      try {
+        const attachment = await fileToBase64Payload('chatFileInput');
+        const comment = {
+          projectId: state.activeChatProjectId,
+          mensagem: msgText,
+          anexoNome: linkUrl ? 'Link Externo' : '',
+          anexoUrl: linkUrl
+        };
+
+        const res = await apiCall({
+          action: 'addComment',
+          comment,
+          attachment,
+          actor: state.user.username
+        });
+        if (!res.ok) {
+          alert(res.error);
+          return;
+        }
+
+        document.getElementById('chatMessageInput').value = '';
+        document.getElementById('chatFileInput').value = '';
+        document.getElementById('chatLinkInput').value = '';
+        applyStateFromResponse(res);
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enviar';
+      }
+    }
+
     // ==================== FILTROS E DASHBOARD REFORMULADO ====================
     function getBaseDashboardProjects() {
       if (!state.user) return [];
-      return isAdmin()
+      return isGestao()
         ? state.projects
-        : state.projects.filter(p => String(p.ownerUsername).toLowerCase() === String(state.user.username).toLowerCase());
+        : state.projects.filter(p => isUserInvolvedInProject(p));
     }
 
     function populateDashboardFilterOptions() {
       if (!state.user) return;
-      const admin = isAdmin();
+      const gestao = isGestao();
       const baseProjects = getBaseDashboardProjects();
 
       const techSelect = document.getElementById('dashFilterTechnician');
@@ -1453,7 +2039,7 @@
       const prevTech = techSelect.value || 'all';
       const prevProj = projSelect.value || 'all';
 
-      if (admin) {
+      if (gestao) {
         const ownersMap = new Map();
         baseProjects.forEach(p => {
           const uname = String(p.ownerUsername || '').toLowerCase();
@@ -1480,13 +2066,13 @@
     }
 
     function populateDashboardProjectDropdown(preferredProjectId = null) {
-      const admin = isAdmin();
+      const gestao = isGestao();
       const baseProjects = getBaseDashboardProjects();
       const selectedTech = document.getElementById('dashFilterTechnician').value;
       const projSelect = document.getElementById('dashFilterProject');
       const currentProj = preferredProjectId !== null ? preferredProjectId : projSelect.value;
 
-      const availableProjects = admin && selectedTech !== 'all'
+      const availableProjects = gestao && selectedTech !== 'all'
         ? baseProjects.filter(p => String(p.ownerUsername).toLowerCase() === selectedTech)
         : baseProjects;
 
@@ -1506,9 +2092,9 @@
     }
 
     function resetDashboardFilters() {
-      const admin = isAdmin();
+      const gestao = isGestao();
       const techSelect = document.getElementById('dashFilterTechnician');
-      if (admin) {
+      if (gestao) {
         techSelect.value = 'all';
       } else if (state.user) {
         techSelect.value = String(state.user.username || '').toLowerCase();
@@ -1520,32 +2106,29 @@
 
     function renderDashboard() {
       if (!state.user) return;
-      const admin = isAdmin();
+      const gestao = isGestao();
       const sla = Number(state.config.slaDias || 15);
       const meta = Number(state.config.metaSavingAnual || 1000000);
 
-      // Escopo base: Admin vê todos; Técnico vê apenas os seus
       const baseProjects = getBaseDashboardProjects();
 
-      // Aplica os filtros superiores em tempo real
       const selectedTech = document.getElementById('dashFilterTechnician').value;
       const selectedProj = document.getElementById('dashFilterProject').value;
       const selectedStatus = document.getElementById('dashFilterStatus').value;
 
       const scopedProjects = baseProjects.filter(p => {
-        const matchTech = !admin || selectedTech === 'all' || String(p.ownerUsername).toLowerCase() === selectedTech;
+        const matchTech = !gestao || selectedTech === 'all' || String(p.ownerUsername).toLowerCase() === selectedTech;
         const matchProj = selectedProj === 'all' || String(p.id) === String(selectedProj);
         const matchStatus = selectedStatus === 'all' || p.status === selectedStatus;
         return matchTech && matchProj && matchStatus;
       });
 
-      // Ajusta cabeçalho do Dashboard
-      document.getElementById('dashScopeBadge').textContent = admin ? 'Visão Executiva Global (Admin)' : 'Visão Individual do Técnico';
-      document.getElementById('dashScopeTitle').textContent = admin ? 'Dashboard Gerencial de Engenharia' : `Meu Dashboard (${state.user.nome})`;
-      document.getElementById('dashScopeSubtitle').textContent = admin
+      document.getElementById('dashScopeBadge').textContent = gestao ? 'Visão Executiva Global (Gestão)' : 'Visão Individual do Técnico';
+      document.getElementById('dashScopeTitle').textContent = gestao ? 'Dashboard Gerencial de Engenharia' : `Meu Dashboard (${state.user.nome})`;
+      document.getElementById('dashScopeSubtitle').textContent = gestao
         ? 'Acompanhamento consolidado de todos os projetos, prazos, saving e desempenho da equipe.'
-        : 'Acompanhamento exclusivo dos projetos criados e conduzidos por você.';
-      document.getElementById('adminDashboardControls').classList.toggle('hidden', !admin);
+        : 'Acompanhamento exclusivo dos projetos conduzidos por você ou em colaboração.';
+      document.getElementById('adminDashboardControls').classList.toggle('hidden', !gestao);
 
       const total = scopedProjects.length;
       let sumSaving = 0;
@@ -1577,7 +2160,7 @@
       document.getElementById('kpiProgressAvg').textContent = `${avgProg}%`;
       document.getElementById('kpiProgressBar').style.width = `${avgProg}%`;
       document.getElementById('kpiSaving').textContent = formatBRL(sumSaving);
-      document.getElementById('kpiMetaProgress').textContent = admin
+      document.getElementById('kpiMetaProgress').textContent = gestao
         ? `${pctMeta}% da meta anual (${formatBRL(meta)})`
         : 'Soma dos seus projetos aplicáveis';
       document.getElementById('kpiInvest').textContent = formatBRL(sumInvest);
@@ -1585,12 +2168,11 @@
       document.getElementById('kpiStale').textContent = staleCount;
       document.getElementById('kpiSlaInfo').textContent = `Sem atualização acima de ${sla} dias`;
 
-      // Painel Direito: Ranking por Técnico (Admin) ou Próximos Prazos (Técnico)
       const panelTitle = document.getElementById('panelRightTitle');
       const panelSub = document.getElementById('panelRightSubtitle');
       const panelContent = document.getElementById('panelRightContent');
 
-      if (admin) {
+      if (gestao) {
         panelTitle.textContent = 'Desempenho por Técnico Responsável';
         panelSub.textContent = 'Quantidade de projetos, avanço médio e alertas de SLA por técnico';
 
@@ -1613,7 +2195,7 @@
             return `
               <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
                 <div>
-                  <div class="font-extrabold text-slate-900">${o.nome}</div>
+                  <div class="font-extrabold text-slate-900">${escapeHtml(o.nome)}</div>
                   <div class="text-[11px] text-slate-500">${o.total} projeto(s) • Saving: ${formatBRL(o.saving)}</div>
                 </div>
                 <div class="text-right">
@@ -1635,7 +2217,7 @@
           panelContent.innerHTML = sortedDeadlines.map(p => `
             <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
               <div>
-                <div class="font-extrabold text-slate-900">${p.nome}</div>
+                <div class="font-extrabold text-slate-900">${escapeHtml(p.nome)}</div>
                 <div class="text-[11px] text-slate-500">Prazo: <strong>${p.prazoFinal ? String(p.prazoFinal).slice(0, 10) : 'Não definido'}</strong></div>
               </div>
               <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold">${p.progresso || 0}%</span>
@@ -1644,7 +2226,6 @@
         }
       }
 
-      // Tabela Executiva
       const tbody = document.getElementById('auditTableBody');
       if (total === 0) {
         tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Nenhum projeto disponível para os filtros selecionados.</td></tr>`;
@@ -1654,8 +2235,8 @@
           const stale = p.status !== 'Concluído' && days > sla;
           return `
             <tr class="hover:bg-slate-50">
-              <td class="py-3 px-4 font-bold text-slate-900">${p.nome}</td>
-              <td class="py-3 px-4 text-slate-600">${p.ownerNome}</td>
+              <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(p.nome)}</td>
+              <td class="py-3 px-4 text-slate-600">${escapeHtml(p.ownerNome)}</td>
               <td class="py-3 px-4 font-semibold">${p.status}</td>
               <td class="py-3 px-4 font-bold">${p.progresso || 0}%</td>
               <td class="py-3 px-4">${p.prazoFinal ? String(p.prazoFinal).slice(0, 10) : 'Não definido'}</td>
@@ -1677,7 +2258,6 @@
       if (chartProgressInstance) chartProgressInstance.destroy();
       if (chartFinanceInstance) chartFinanceInstance.destroy();
 
-      // 1. Gráfico de Status (Doughnut)
       const ctxStatus = document.getElementById('chartStatus').getContext('2d');
       chartStatusInstance = new Chart(ctxStatus, {
         type: 'doughnut',
@@ -1697,7 +2277,6 @@
         }
       });
 
-      // 2. Gráfico de Avanço Físico (Barras Horizontais)
       const labels = projectsList.map(p => p.nome.length > 26 ? p.nome.slice(0, 26) + '...' : p.nome);
       const progs = projectsList.map(p => Number(p.progresso || 0));
 
@@ -1717,7 +2296,6 @@
         }
       });
 
-      // 3. Gráfico Financeiro (Apenas projetos com valores aplicáveis)
       const finProjects = projectsList.filter(p => !isNA(p.investimentoNA) || !isNA(p.savingNA));
       const finLabels = finProjects.map(p => p.nome.length > 20 ? p.nome.slice(0, 20) + '...' : p.nome);
       const finInvest = finProjects.map(p => isNA(p.investimentoNA) ? 0 : Number(p.investimento || 0));
@@ -1741,29 +2319,42 @@
       });
     }
 
-    // ==================== GESTÃO DE USUÁRIOS E CONFIG (ADMIN) ====================
+    // ==================== GESTÃO DE USUÁRIOS E CONFIG (GESTÃO) ====================
     function renderUsersTable() {
       const tbody = document.getElementById('usersTableBody');
-      tbody.innerHTML = state.users.map(u => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-4 font-bold text-slate-900">${u.username}</td>
-          <td class="py-3 px-4">${u.nome}</td>
-          <td class="py-3 px-4 text-slate-600">${u.setor || 'Engenharia'}</td>
-          <td class="py-3 px-4">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-700'}">
-              ${u.role === 'admin' ? 'Administrador' : 'Técnico'}
-            </span>
-          </td>
-          <td class="py-3 px-4 text-emerald-700 font-bold">${u.ativo}</td>
-          <td class="py-3 px-4 text-right space-x-2">
-            ${u.username !== 'admin' ? `
-              <button onclick="handleDeleteUser('${u.username}')" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 font-bold hover:bg-rose-100">
-                Remover
-              </button>
-            ` : '<span class="text-slate-400">Sistema</span>'}
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = state.users.map(u => {
+        const r = String(u.role || 'tecnico').toLowerCase();
+        let roleBadgeClass = 'bg-slate-100 text-slate-700';
+        let roleName = 'Técnico';
+        if (r === 'admin') {
+          roleBadgeClass = 'bg-purple-100 text-purple-800';
+          roleName = 'Administrador';
+        } else if (r === 'gestor') {
+          roleBadgeClass = 'bg-amber-100 text-amber-800';
+          roleName = 'Gestor';
+        }
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(u.username)}</td>
+            <td class="py-3 px-4">${escapeHtml(u.nome)}</td>
+            <td class="py-3 px-4 text-slate-600">${escapeHtml(u.setor || 'Engenharia')}</td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${roleBadgeClass}">
+                ${roleName}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-emerald-700 font-bold">${escapeHtml(u.ativo)}</td>
+            <td class="py-3 px-4 text-right space-x-2">
+              ${String(u.username).toLowerCase() !== 'admin' ? `
+                <button onclick="handleDeleteUser('${escapeHtml(u.username)}')" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 font-bold hover:bg-rose-100">
+                  Remover
+                </button>
+              ` : '<span class="text-slate-400">Sistema</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function openUserModal() {
@@ -1788,9 +2379,8 @@
         alert(res.error);
         return;
       }
-      state.users = res.users;
       closeModal('userModal');
-      renderUsersTable();
+      applyStateFromResponse(res);
     }
 
     async function handleDeleteUser(username) {
@@ -1800,8 +2390,7 @@
         alert(res.error);
         return;
       }
-      state.users = res.users;
-      renderUsersTable();
+      applyStateFromResponse(res);
     }
 
     function openDashboardConfigModal() {
@@ -1823,16 +2412,14 @@
         alert(res.error);
         return;
       }
-      state.config = res.config;
-      document.getElementById('headerTitle').textContent = state.config.tituloPortal;
       closeModal('dashboardConfigModal');
-      renderAll();
+      applyStateFromResponse(res);
     }
 
     function exportProjectsCSV() {
-      const headers = ['ID', 'Projeto', 'Unidade', 'Responsavel', 'Setor', 'Status', 'Avanco(%)', 'PrazoFinal', 'Investimento', 'SavingAnual', 'UltimaAtualizacao'];
+      const headers = ['ID', 'Projeto', 'Unidade', 'Responsavel', 'Colaboradores', 'Setor', 'Status', 'Avanco(%)', 'PrazoFinal', 'Investimento', 'SavingAnual', 'UltimaAtualizacao'];
       const rows = state.projects.map(p => [
-        p.id, `"${p.nome}"`, p.unidade, `"${p.ownerNome}"`, `"${p.setor}"`,
+        p.id, `"${p.nome}"`, p.unidade, `"${p.ownerNome}"`, `"${p.colaboradores || ''}"`, `"${p.setor}"`,
         p.status, p.progresso, p.prazoFinal,
         isNA(p.investimentoNA) ? 'Nao Aplicavel' : p.investimento,
         isNA(p.savingNA) ? 'Nao Aplicavel' : p.savingAnual,
