@@ -73,20 +73,29 @@
     <!-- Cabeçalho Superior -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <img src="logo.png" alt="Logo Tutiplast" class="h-10 w-auto object-contain"
-               onerror="this.style.display='none'; document.getElementById('headerLogoFallback').classList.remove('hidden');" />
-          <div id="headerLogoFallback" class="hidden w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg">
-            T
-          </div>
-          <div class="border-l border-slate-200 pl-3 flex items-center gap-2">
-            <h1 id="headerTitle" class="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">ENGENHARIA FULL</h1>
-            <span id="connectionPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Online</span>
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="switchTab('projetos')" title="Voltar para o Portfólio de Projetos"
+            class="flex items-center shrink-0 cursor-pointer hover:opacity-85 transition focus:outline-none">
+            <img src="logo.png" alt="Logo Tutiplast" class="h-10 w-auto object-contain"
+                 onerror="this.style.display='none'; document.getElementById('headerLogoFallback').classList.remove('hidden');" />
+            <div id="headerLogoFallback" class="hidden w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg">
+              T
+            </div>
+          </button>
+          <div class="border-l border-slate-200 pl-3 flex items-center gap-2 min-w-0">
+            <h1 id="headerTitle" class="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight truncate">ENGENHARIA FULL</h1>
+            <span id="connectionPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0">Online</span>
           </div>
         </div>
 
-        <!-- Controles do Usuário Logado e Notificações -->
-        <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Identificação do Usuário Logado, Notificações e Ações -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Nome e Setor do Usuário -->
+          <div class="text-right pr-1 sm:pr-2">
+            <div id="loggedUserName" class="text-xs sm:text-sm font-extrabold text-slate-900 leading-tight">Usuário</div>
+            <div id="loggedUserSector" class="text-[11px] font-medium text-slate-500 leading-tight">Setor</div>
+          </div>
+
           <!-- Sino de Notificações -->
           <div class="relative">
             <button type="button" onclick="toggleNotifDropdown()" title="Notificações"
@@ -115,15 +124,9 @@
             Atualizar
           </button>
 
-          <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
-            <div class="text-right hidden md:block">
-              <div id="loggedUserName" class="text-xs font-bold text-slate-800">Usuário</div>
-              <div id="loggedUserRole" class="text-[10px] font-semibold uppercase text-emerald-700">Perfil</div>
-            </div>
-            <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 text-xs font-bold transition">
-              Sair
-            </button>
-          </div>
+          <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 text-xs font-bold transition">
+            Sair
+          </button>
         </div>
       </div>
 
@@ -202,11 +205,11 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden card-shadow">
-          <!-- Banner Recortado (Crop) no Header do Projeto -->
-          <div id="detHeaderBannerWrapper" class="hidden w-full bg-slate-900 border-b border-slate-200 overflow-hidden">
+          <!-- Banner Recortado (Crop) no Header do Projeto (mesma proporção 1200x210 do editor) -->
+          <div id="detHeaderBannerWrapper" class="hidden w-full aspect-[1200/210] bg-slate-900 border-b border-slate-200 overflow-hidden">
             <img id="detHeaderBannerImg" src="" alt="Capa do Projeto"
               onerror="document.getElementById('detHeaderBannerWrapper').classList.add('hidden');"
-              class="w-full h-36 sm:h-48 object-cover block" />
+              class="w-full h-full object-fill block" />
           </div>
 
           <div class="p-6">
@@ -628,6 +631,52 @@
     </main>
   </div>
 
+  <!-- ==================== MODAL: CONFIRMAÇÃO DE REMOÇÃO DE USUÁRIO ==================== -->
+  <div id="deleteUserConfirmModal" onclick="if (event.target === this) closeDeleteUserModal()"
+    class="hidden fixed inset-0 z-50 modal-backdrop items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-rose-200 max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-extrabold text-base shrink-0">
+            !
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-700">Ação Irreversível</span>
+            <h3 class="text-base font-extrabold text-slate-900">Confirmar Remoção de Usuário</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeDeleteUserModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none">&times;</button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-950 space-y-1.5">
+        <p class="font-bold">
+          Atenção: você está prestes a remover <span id="delUserTargetName" class="underline">Usuário</span> (<span id="delUserTargetLogin" class="font-mono">login</span>).
+        </p>
+        <p class="text-[11px] text-rose-800">
+          Esta pessoa perderá imediatamente o acesso ao sistema. Tem certeza que deseja continuar?
+        </p>
+      </div>
+
+      <div class="text-xs space-y-1.5">
+        <label class="block font-bold text-slate-700">
+          Para confirmar, digite <span class="font-mono text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded">REMOVER</span> no campo abaixo:
+        </label>
+        <input id="delUserConfirmInput" type="text" oninput="validateDeleteUserInput()" placeholder="Digite REMOVER"
+          class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-rose-500" />
+      </div>
+
+      <div class="pt-2 flex justify-end gap-2 text-xs">
+        <button type="button" onclick="closeDeleteUserModal()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">
+          Cancelar
+        </button>
+        <button type="button" id="btnConfirmDeleteUser" disabled onclick="executeDeleteUser()"
+          class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:bg-rose-300 disabled:cursor-not-allowed text-white font-bold transition">
+          Sim, Remover Usuário
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: VISUALIZAR ANEXO / IMAGEM NA MESMA JANELA ==================== -->
   <div id="attachmentPreviewModal" onclick="if (event.target === this) closeAttachmentModal()"
     class="hidden fixed inset-0 z-50 modal-backdrop items-center justify-center p-4">
@@ -698,10 +747,10 @@
             <!-- Pré-visualização da Capa Atual (ao editar projeto que já possui imagem) -->
             <div id="existingCoverPreviewBox" class="hidden space-y-2 pt-1">
               <div class="text-[11px] font-semibold text-slate-600">Capa atual cadastrada (selecione uma nova imagem acima para substituir ou recortar):</div>
-              <img id="existingHeaderPreviewImg" src="" alt="Banner atual" class="w-full h-24 object-cover rounded-lg border border-slate-300" />
+              <img id="existingHeaderPreviewImg" src="" alt="Banner atual" class="w-full aspect-[1200/210] object-fill rounded-lg border border-slate-300" />
             </div>
 
-            <!-- Editor de Crop Interativo para o Header -->
+            <!-- Editor de Crop Interativo para o Header (Proporção exata 1200x210 do Header) -->
             <div id="coverCropEditorBox" class="hidden space-y-2.5 pt-2 border-t border-slate-200">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold text-emerald-800">Ajuste de Recorte (Crop) para o Header: arraste a imagem</span>
@@ -712,7 +761,7 @@
                 </div>
               </div>
               <div class="relative w-full overflow-hidden rounded-xl border-2 border-emerald-500 bg-slate-900 select-none">
-                <canvas id="coverCropCanvas" width="900" height="200"
+                <canvas id="coverCropCanvas" width="1200" height="210"
                   class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
               </div>
               <div class="text-[10px] text-slate-500">
@@ -931,6 +980,7 @@
       activeDetailProjectId: null,
       activeChatProjectId: null,
       activeReplyContext: null,
+      pendingDeleteUser: null,
       config: {
         slaDias: 15,
         metaSavingAnual: 1000000,
@@ -982,11 +1032,12 @@
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           closeAttachmentModal();
+          closeDeleteUserModal();
         }
       });
     });
 
-    // ==================== EDITOR DE CROP PARA CAPA DO HEADER ====================
+    // ==================== EDITOR DE CROP PARA CAPA DO HEADER (PROPORÇÃO EXATA 1200x210) ====================
     function initCropCanvasEvents() {
       const canvas = document.getElementById('coverCropCanvas');
       if (!canvas) return;
@@ -1143,7 +1194,7 @@
         return { coverCard: null, coverHeader: null };
       }
 
-      // 1. Imagem inteira para o card (redimensionada mantendo proporção original inteira)
+      // 1. Imagem inteira para o card (mantém proporção original completa)
       const img = cropState.img;
       const maxCardW = 1200;
       const cardScale = img.width > maxCardW ? maxCardW / img.width : 1;
@@ -1155,12 +1206,12 @@
 
       const outMime = cropState.mimeType === 'image/png' ? 'image/png' : 'image/jpeg';
       const ext = outMime === 'image/png' ? 'png' : 'jpg';
-      const cardDataUrl = cardCanvas.toDataURL(outMime, 0.9);
+      const cardDataUrl = cardCanvas.toDataURL(outMime, 0.92);
 
-      // 2. Imagem recortada para o header do projeto
+      // 2. Imagem recortada para o header do projeto (1200x210 idêntico ao canvas)
       const cropCanvas = document.getElementById('coverCropCanvas');
       drawCropCanvas();
-      const headerDataUrl = cropCanvas.toDataURL(outMime, 0.9);
+      const headerDataUrl = cropCanvas.toDataURL(outMime, 0.92);
 
       return {
         coverCard: {
@@ -1224,7 +1275,7 @@
       const pill = document.getElementById('connectionPill');
       if (pill) {
         pill.textContent = 'Sincronizando...';
-        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 shrink-0';
       }
       try {
         const res = await fetch(API_URL, {
@@ -1234,13 +1285,13 @@
         const data = await res.json();
         if (pill) {
           pill.textContent = 'Online';
-          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
+          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0';
         }
         return data;
       } catch (err) {
         if (pill) {
           pill.textContent = 'Erro de Conexão';
-          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800';
+          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 shrink-0';
         }
         throw err;
       }
@@ -1417,12 +1468,9 @@
       const gestao = isGestao();
       const role = getUserRole();
 
-      let roleLabel = 'Técnico • ' + (state.user.setor || 'Engenharia');
-      if (role === 'admin') roleLabel = 'Administrador';
-      else if (role === 'gestor') roleLabel = 'Gestor • ' + (state.user.setor || 'Gestão');
-
+      const sectorText = state.user.setor || (role === 'admin' ? 'Administração' : 'Engenharia');
       document.getElementById('loggedUserName').textContent = state.user.nome;
-      document.getElementById('loggedUserRole').textContent = roleLabel;
+      document.getElementById('loggedUserSector').textContent = sectorText;
 
       document.getElementById('tab-admin').classList.toggle('hidden', !gestao);
       document.getElementById('tab-dashboard').textContent = gestao ? 'Dashboard Gerencial' : 'Meu Dashboard';
@@ -1892,7 +1940,7 @@
         document.getElementById('pfResumo').value = p.resumo || '';
 
         if (p.headerUrl || p.capaUrl) {
-          const previewSrc = getDirectImageSrc(p.headerUrl || p.capaUrl, 900);
+          const previewSrc = getDirectImageSrc(p.headerUrl || p.capaUrl, 1200);
           document.getElementById('existingHeaderPreviewImg').src = previewSrc;
           document.getElementById('existingCoverPreviewBox').classList.remove('hidden');
           document.getElementById('btnRemoveCover').classList.remove('hidden');
@@ -2083,7 +2131,7 @@
 
       state.activeDetailProjectId = p.id;
 
-      // Renderiza a capa recortada no header do projeto, se houver
+      // Renderiza a capa recortada no header do projeto com proporção idêntica ao editor (1200x210)
       const bannerWrapper = document.getElementById('detHeaderBannerWrapper');
       const bannerImg = document.getElementById('detHeaderBannerImg');
       const headerSource = p.headerUrl || p.capaUrl;
@@ -2884,7 +2932,7 @@
       });
     }
 
-    // ==================== GESTÃO DE USUÁRIOS E CONFIG (GESTÃO) ====================
+    // ==================== GESTÃO DE USUÁRIOS (COM DUPLA CONFIRMAÇÃO DE REMOÇÃO) E CONFIG ====================
     function renderUsersTable() {
       const tbody = document.getElementById('usersTableBody');
       tbody.innerHTML = state.users.map(u => {
@@ -2912,7 +2960,8 @@
             <td class="py-3 px-4 text-emerald-700 font-bold">${escapeHtml(u.ativo)}</td>
             <td class="py-3 px-4 text-right space-x-2">
               ${String(u.username).toLowerCase() !== 'admin' ? `
-                <button onclick="handleDeleteUser('${escapeHtml(u.username)}')" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 font-bold hover:bg-rose-100">
+                <button type="button" onclick="openDeleteUserModal('${escapeJsAttr(u.username)}', '${escapeJsAttr(u.nome)}')"
+                  class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 font-bold hover:bg-rose-100 transition">
                   Remover
                 </button>
               ` : '<span class="text-slate-400">Sistema</span>'}
@@ -2948,14 +2997,61 @@
       applyStateFromResponse(res);
     }
 
-    async function handleDeleteUser(username) {
-      if (!confirm(`Remover o usuário "${username}"?`)) return;
-      const res = await apiCall({ action: 'deleteUser', username, actor: state.user.username });
-      if (!res.ok) {
-        alert(res.error);
+    function openDeleteUserModal(username, nome) {
+      if (String(username).toLowerCase() === String(state.user.username).toLowerCase()) {
+        alert('Você não pode remover o seu próprio usuário enquanto está logado.');
         return;
       }
-      applyStateFromResponse(res);
+      state.pendingDeleteUser = { username, nome };
+      document.getElementById('delUserTargetName').textContent = nome || username;
+      document.getElementById('delUserTargetLogin').textContent = username;
+      const input = document.getElementById('delUserConfirmInput');
+      input.value = '';
+      const btn = document.getElementById('btnConfirmDeleteUser');
+      btn.disabled = true;
+      btn.textContent = 'Sim, Remover Usuário';
+
+      const modal = document.getElementById('deleteUserConfirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeDeleteUserModal() {
+      state.pendingDeleteUser = null;
+      const modal = document.getElementById('deleteUserConfirmModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function validateDeleteUserInput() {
+      const val = document.getElementById('delUserConfirmInput').value.trim().toUpperCase();
+      document.getElementById('btnConfirmDeleteUser').disabled = val !== 'REMOVER';
+    }
+
+    async function executeDeleteUser() {
+      if (!state.pendingDeleteUser) return;
+      const val = document.getElementById('delUserConfirmInput').value.trim().toUpperCase();
+      if (val !== 'REMOVER') return;
+
+      const targetUsername = state.pendingDeleteUser.username;
+      const btn = document.getElementById('btnConfirmDeleteUser');
+      btn.disabled = true;
+      btn.textContent = 'Removendo...';
+
+      try {
+        const res = await apiCall({ action: 'deleteUser', username: targetUsername, actor: state.user.username });
+        if (!res.ok) {
+          alert(res.error);
+          return;
+        }
+        closeDeleteUserModal();
+        applyStateFromResponse(res);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sim, Remover Usuário';
+      }
     }
 
     function openDashboardConfigModal() {
