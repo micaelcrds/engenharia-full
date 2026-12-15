@@ -1,3 +1,957 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tutiplast | Engenharia FULL</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .card-shadow { box-shadow: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04); }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    input[type="range"] { accent-color: #059669; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TELA DE LOGIN ==================== -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-white to-emerald-50">
+    <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-8 shadow-xl">
+      <div class="flex flex-col items-center text-center mb-6">
+        <img src="logo.png" alt="Logo Tutiplast" class="h-14 w-auto object-contain mb-3"
+             onerror="this.style.display='none'; document.getElementById('loginLogoFallback').classList.remove('hidden');" />
+        <div id="loginLogoFallback" class="hidden w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm mb-3">
+          T
+        </div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-700">TUTIPLAST • ENGENHARIA</span>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">ENGENHARIA FULL</h1>
+      </div>
+
+      <form id="loginForm" onsubmit="event.preventDefault(); handleLogin(event); return false;" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">USUÁRIO</label>
+          <input id="loginUser" type="text" required placeholder="Digite seu usuário"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">SENHA</label>
+          <div class="relative">
+            <input id="loginPass" type="password" required placeholder="Digite sua senha"
+              class="w-full pl-3.5 pr-11 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" onclick="togglePasswordVisibility('loginPass', 'eyeIconLogin')"
+              title="Mostrar ou ocultar senha"
+              class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 focus:outline-none">
+              <svg id="eyeIconLogin" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="loginError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2.5"></div>
+
+        <button type="submit" id="btnLoginSubmit"
+          class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-lg transition shadow-sm uppercase">
+          ENTRAR
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
+  <div id="appShell" class="hidden flex-1 flex flex-col">
+
+    <!-- Cabeçalho Superior -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="switchTab('projetos')" title="Ir para Projetos"
+            class="flex items-center shrink-0 cursor-pointer hover:opacity-85 transition focus:outline-none">
+            <img src="logo.png" alt="Logo Tutiplast" class="h-10 w-auto object-contain"
+                 onerror="this.style.display='none'; document.getElementById('headerLogoFallback').classList.remove('hidden');" />
+            <div id="headerLogoFallback" class="hidden w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg">
+              T
+            </div>
+          </button>
+          <div class="border-l border-slate-200 pl-3 flex items-center gap-2 min-w-0">
+            <h1 id="headerTitle" class="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight truncate uppercase">ENGENHARIA FULL</h1>
+            <span id="connectionPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0 uppercase">ONLINE</span>
+          </div>
+        </div>
+
+        <!-- Identificação do Usuário Logado, Notificações e Ações -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div class="text-right pr-1 sm:pr-2">
+            <div id="loggedUserName" class="text-xs sm:text-sm font-extrabold text-slate-900 leading-tight">Usuário</div>
+            <div id="loggedUserSector" class="text-[11px] font-medium text-slate-500 leading-tight">Setor</div>
+          </div>
+
+          <!-- Sino de Notificações -->
+          <div class="relative">
+            <button type="button" onclick="toggleNotifDropdown()" title="Notificações"
+              class="relative p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              <span id="notifBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center shadow">
+                0
+              </span>
+            </button>
+
+            <!-- Dropdown de Notificações -->
+            <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-2xl z-50 overflow-hidden">
+              <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase">NOTIFICAÇÕES</span>
+                <button type="button" onclick="markAllNotificationsAsRead()" class="text-[11px] font-bold text-emerald-400 hover:underline uppercase">
+                  MARCAR LIDAS
+                </button>
+              </div>
+              <div id="notifList" class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+            </div>
+          </div>
+
+          <button onclick="syncData()" title="Sincronizar" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold uppercase">
+            ATUALIZAR
+          </button>
+
+          <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 text-xs font-bold transition uppercase">
+            SAIR
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegação por Abas Simplificada em Caixa Alta -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-6 overflow-x-auto text-xs font-extrabold tracking-wide border-t border-slate-100 uppercase">
+        <button onclick="switchTab('projetos')" id="tab-projetos" class="py-3 border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap">
+          PROJETOS
+        </button>
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+          DASHBOARD
+        </button>
+        <button onclick="switchTab('comentarios')" id="tab-comentarios" class="py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
+          <span>COMENTÁRIOS</span>
+          <span id="commentsTabBadge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
+        </button>
+        <button onclick="switchTab('auditoria')" id="tab-auditoria" class="hidden py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+          AUDITORIA
+        </button>
+        <button onclick="switchTab('admin')" id="tab-admin" class="hidden py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+          ADMIN
+        </button>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+      <!-- ==================== ABA 1: PROJETOS ==================== -->
+      <section id="view-projetos" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+          <div class="flex flex-wrap items-center gap-3">
+            <input id="searchInput" oninput="renderProjects()" type="text" placeholder="Buscar projeto, responsável ou unidade..."
+              class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs w-64 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+
+            <select id="filterOwner" onchange="renderProjects()" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+              <option value="all">TODOS OS PROJETOS</option>
+              <option value="mine">MEUS PROJETOS</option>
+            </select>
+
+            <select id="filterStatus" onchange="renderProjects()" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+              <option value="all">TODOS OS STATUS</option>
+              <option value="Em Andamento">EM ANDAMENTO</option>
+              <option value="Concluído">CONCLUÍDO</option>
+              <option value="Atrasado">ATRASADO</option>
+              <option value="Planejado">PLANEJADO</option>
+            </select>
+          </div>
+
+          <button id="btnNewProject" onclick="openProjectFormModal()"
+            class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shadow-sm flex items-center justify-center gap-2 transition uppercase">
+            <span class="text-base leading-none">+</span> NOVO PROJETO
+          </button>
+        </div>
+
+        <!-- Estado Vazio -->
+        <div id="emptyProjectsState" class="hidden bg-white border-2 border-dashed border-slate-300 rounded-2xl p-12 text-center">
+          <h2 class="text-base font-extrabold text-slate-900 mb-3 uppercase">NENHUM PROJETO CADASTRADO</h2>
+          <button id="btnNewProjectEmpty" onclick="openProjectFormModal()"
+            class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shadow-sm uppercase">
+            + NOVO PROJETO
+          </button>
+        </div>
+
+        <!-- Grade de Cards de Projetos -->
+        <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- ==================== DETALHES DO PROJETO (PÁGINA INTEIRA) ==================== -->
+      <section id="view-detail" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+          <button type="button" onclick="closeProjectDetailView()"
+            class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-2 transition uppercase">
+            <span>&larr;</span> VOLTAR
+          </button>
+          <div id="detHeaderActions" class="flex items-center gap-2"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden card-shadow">
+          <!-- Banner Recortado (Crop) no Header do Projeto -->
+          <div id="detHeaderBannerWrapper" class="hidden w-full aspect-[1200/210] bg-slate-900 border-b border-slate-200 overflow-hidden">
+            <img id="detHeaderBannerImg" src="" alt="Capa do Projeto"
+              onerror="document.getElementById('detHeaderBannerWrapper').classList.add('hidden');"
+              class="w-full h-full object-fill block" />
+          </div>
+
+          <div class="p-6">
+            <div class="flex items-start justify-between pb-4 border-b border-slate-200 gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span id="detStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 uppercase">STATUS</span>
+                  <span id="detOwnerBadge" class="text-xs font-semibold text-slate-500">Responsável</span>
+                </div>
+                <h2 id="detTitle" class="text-xl font-extrabold text-slate-900">Nome do Projeto</h2>
+              </div>
+            </div>
+
+            <!-- Métricas da Camada 1 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-slate-500 font-bold uppercase text-[10px]">AVANÇO</div>
+                <div id="detProgress" class="text-lg font-extrabold text-slate-900 mt-0.5">0%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-slate-500 font-bold uppercase text-[10px]">PRAZO FINAL</div>
+                <div id="detPrazo" class="text-sm font-extrabold text-slate-900 mt-1">Não definido</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-slate-500 font-bold uppercase text-[10px]">INVESTIMENTO</div>
+                <div id="detInvest" class="text-sm font-extrabold text-slate-900 mt-1">R$ 0,00</div>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div class="text-emerald-700 font-bold uppercase text-[10px]">SAVING ANUAL</div>
+                <div id="detSaving" class="text-sm font-extrabold text-emerald-700 mt-1">R$ 0,00</div>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs mb-8">
+              <div class="font-bold text-slate-700 mb-1 uppercase text-[11px]">RESUMO EXECUTIVO</div>
+              <p id="detResumo" class="text-slate-600 whitespace-pre-line"></p>
+              <div id="detAuditMeta" class="text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-200"></div>
+            </div>
+
+            <!-- ==================== SEÇÃO 1: COLABORADORES ==================== -->
+            <div class="mb-8 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-l-4 border-sky-600 pl-3 py-0.5">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 uppercase">COLABORADORES</h3>
+                <div id="collabAddControls" class="hidden flex items-center gap-2">
+                  <select id="collabUserSelect" class="px-3 py-1.5 rounded-lg border border-sky-300 bg-white text-xs">
+                    <option value="">Selecionar técnico...</option>
+                  </select>
+                  <button type="button" onclick="handleAddCollaborator()"
+                    class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs uppercase">
+                    + CONVIDAR
+                  </button>
+                </div>
+              </div>
+              <div class="bg-sky-50/60 border border-sky-200 p-4 rounded-xl text-xs">
+                <div id="collaboratorsBadgesList" class="flex flex-wrap items-center gap-2"></div>
+              </div>
+            </div>
+
+            <!-- ==================== SEÇÃO 2: ANEXOS ==================== -->
+            <div class="space-y-4 pt-6 border-t border-slate-200 mb-8">
+              <div class="border-l-4 border-indigo-600 pl-3 py-0.5">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 uppercase">ANEXOS E LINKS</h3>
+              </div>
+
+              <form id="sourceForm" onsubmit="handleSaveSource(event)" class="hidden bg-indigo-50/60 border border-indigo-200 p-4 rounded-xl space-y-3 text-xs">
+                <input type="hidden" id="srcProjectId" />
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                  <div class="sm:col-span-3">
+                    <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">TIPO</label>
+                    <select id="srcTipo" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white">
+                      <option value="Power BI">Power BI</option>
+                      <option value="Google Sheets / Apps Script">Google Sheets / Apps Script</option>
+                      <option value="Planilha Excel">Planilha Excel</option>
+                      <option value="Sistema Web / GitHub">Sistema Web / GitHub</option>
+                      <option value="PDF / Apresentação">PDF / Apresentação</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">TÍTULO *</label>
+                    <input id="srcTitulo" type="text" required placeholder="Nome do anexo"
+                      class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+                  </div>
+                  <div class="sm:col-span-4">
+                    <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">URL / LINK</label>
+                    <input id="srcUrl" type="url" placeholder="https://..."
+                      class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+                  </div>
+                  <div class="sm:col-span-2 flex items-end">
+                    <button type="submit" id="btnSaveSource" class="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg uppercase">
+                      + ANEXAR
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-bold text-indigo-900 mb-1 uppercase text-[10px]">ARQUIVO LOCAL:</label>
+                  <input id="srcFile" type="file"
+                    class="w-full text-xs text-slate-600 bg-white p-1.5 rounded-lg border border-indigo-200 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white" />
+                </div>
+              </form>
+
+              <div id="sourcesList" class="space-y-2"></div>
+            </div>
+
+            <!-- ==================== SEÇÃO 3: ATUALIZAÇÕES (FINAL DA PÁGINA E RECOLHÍVEL) ==================== -->
+            <div class="space-y-4 pt-6 border-t border-slate-200">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-l-4 border-emerald-600 pl-3 py-0.5">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 uppercase">HISTÓRICO DE ATUALIZAÇÕES</h3>
+                <button type="button" id="btnToggleHistory" onclick="toggleHistoryVisibility()"
+                  class="px-4 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold transition self-start sm:self-auto uppercase">
+                  MOSTRAR ATUALIZAÇÕES (0)
+                </button>
+              </div>
+
+              <form id="historyForm" onsubmit="handleAddHistory(event)" class="hidden bg-emerald-50/60 border border-emerald-200 p-4 rounded-xl space-y-3 text-xs">
+                <input type="hidden" id="histProjectId" />
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                  <div class="sm:col-span-6">
+                    <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">DESCRIÇÃO *</label>
+                    <input id="histDesc" type="text" required placeholder="Descreva a atualização"
+                      class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+                  </div>
+                  <div class="sm:col-span-4">
+                    <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">ANEXO</label>
+                    <input id="histFile" type="file"
+                      class="w-full text-xs text-slate-600 bg-white p-1.5 rounded-lg border border-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white" />
+                  </div>
+                  <div class="sm:col-span-2 flex items-end">
+                    <button type="submit" id="btnAddHistory" class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg uppercase">
+                      + REGISTRAR
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <input id="histLinkUrl" type="url" placeholder="Link opcional (https://...)"
+                    class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px]" />
+                </div>
+              </form>
+
+              <div id="historyList" class="hidden space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 2: DASHBOARD ==================== -->
+      <section id="view-dashboard" class="hidden space-y-6">
+
+        <div id="dashHeaderBanner" class="bg-slate-900 text-white p-5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span id="dashScopeBadge" class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">VISÃO GLOBAL</span>
+            <h2 id="dashScopeTitle" class="text-base font-extrabold mt-0.5 uppercase">DASHBOARD</h2>
+          </div>
+          <div id="adminDashboardControls" class="hidden flex flex-wrap items-center gap-2">
+            <button onclick="openDashboardConfigModal()" class="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-lg uppercase">
+              METAS E SLA
+            </button>
+            <button onclick="exportProjectsCSV()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg uppercase">
+              EXPORTAR CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtros Superiores -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+            <div id="dashFilterTechnicianGroup">
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">TÉCNICO</label>
+              <select id="dashFilterTechnician" onchange="onDashboardTechnicianChange()"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="all">Todos os Técnicos</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">PROJETO</label>
+              <select id="dashFilterProject" onchange="renderDashboard()"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="all">Todos os Projetos</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">STATUS</label>
+              <select id="dashFilterStatus" onchange="renderDashboard()"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="all">Todos os Status</option>
+                <option value="Planejado">Planejado</option>
+                <option value="Em Andamento">Em Andamento</option>
+                <option value="Atrasado">Atrasado</option>
+                <option value="Concluído">Concluído</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" onclick="resetDashboardFilters()"
+            class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold whitespace-nowrap transition uppercase">
+            LIMPAR
+          </button>
+        </div>
+
+        <!-- 5 KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+            <div class="text-[10px] font-bold uppercase text-slate-400">PROJETOS</div>
+            <div id="kpiTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+            <div id="kpiCompletedInfo" class="text-[11px] text-emerald-700 font-semibold mt-1">0 concluídos</div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+            <div class="text-[10px] font-bold uppercase text-slate-400">AVANÇO MÉDIO</div>
+            <div id="kpiProgressAvg" class="text-2xl font-extrabold text-sky-700 mt-1">0%</div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
+              <div id="kpiProgressBar" class="h-full bg-sky-600 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+            <div class="text-[10px] font-bold uppercase text-slate-400">SAVING ANUAL</div>
+            <div id="kpiSaving" class="text-xl font-extrabold text-emerald-600 mt-1">R$ 0,00</div>
+            <div id="kpiMetaProgress" class="text-[11px] text-slate-500 mt-1">0% da meta</div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+            <div class="text-[10px] font-bold uppercase text-slate-400">INVESTIMENTO</div>
+            <div id="kpiInvest" class="text-xl font-extrabold text-slate-900 mt-1">R$ 0,00</div>
+            <div id="kpiInvestCount" class="text-[11px] text-slate-500 mt-1">0 projetos</div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+            <div class="text-[10px] font-bold uppercase text-slate-400">ALERTAS SLA</div>
+            <div id="kpiStale" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
+            <div id="kpiSlaInfo" class="text-[11px] text-slate-500 mt-1">Acima de 15d</div>
+          </div>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
+            <h3 class="text-sm font-extrabold text-slate-800 mb-3 uppercase">STATUS</h3>
+            <div class="h-60">
+              <canvas id="chartStatus"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow lg:col-span-2">
+            <h3 class="text-sm font-extrabold text-slate-800 mb-3 uppercase">AVANÇO POR PROJETO (%)</h3>
+            <div class="h-60">
+              <canvas id="chartProgress"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
+            <h3 class="text-sm font-extrabold text-slate-800 mb-3 uppercase">INVESTIMENTO VS. SAVING (R$)</h3>
+            <div class="h-64">
+              <canvas id="chartFinance"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow flex flex-col">
+            <h3 id="panelRightTitle" class="text-sm font-extrabold text-slate-800 mb-3 uppercase">DESEMPENHO POR TÉCNICO</h3>
+            <div id="panelRightContent" class="flex-1 overflow-y-auto space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Matriz Executiva -->
+        <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+          <div class="p-4 border-b border-slate-200">
+            <h3 class="text-sm font-extrabold text-slate-800 uppercase">MATRIZ DE PROJETOS</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 uppercase text-[10px] border-b border-slate-200">
+                  <th class="py-3 px-4">PROJETO</th>
+                  <th class="py-3 px-4">RESPONSÁVEL</th>
+                  <th class="py-3 px-4">STATUS</th>
+                  <th class="py-3 px-4">AVANÇO</th>
+                  <th class="py-3 px-4">PRAZO</th>
+                  <th class="py-3 px-4">INVESTIMENTO</th>
+                  <th class="py-3 px-4">SAVING</th>
+                  <th class="py-3 px-4">ATUALIZAÇÃO</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 3: COMENTÁRIOS ==================== -->
+      <section id="view-comentarios" class="hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 card-shadow overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[580px]">
+          
+          <!-- Lista de Projetos / Conversas -->
+          <div class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col bg-slate-50/60">
+            <div class="p-4 border-b border-slate-200 bg-white">
+              <h2 class="text-sm font-extrabold text-slate-900 uppercase">CONVERSAS</h2>
+              <input id="chatSearchInput" oninput="renderCommentsInbox()" type="text" placeholder="Filtrar projeto..."
+                class="mt-2.5 w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div id="commentsThreadList" class="flex-1 overflow-y-auto divide-y divide-slate-200"></div>
+          </div>
+
+          <!-- Painel de Mensagens -->
+          <div class="lg:col-span-8 flex flex-col bg-white">
+            <div id="chatEmptyPlaceholder" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+              <h3 class="text-sm font-extrabold text-slate-900 uppercase">SELECIONE UM PROJETO</h3>
+            </div>
+
+            <div id="chatActivePane" class="hidden flex-1 flex flex-col h-full">
+              <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+                <div>
+                  <h3 id="chatProjectTitle" class="text-sm font-extrabold text-slate-900">Projeto</h3>
+                  <p id="chatProjectSubtitle" class="text-[11px] text-slate-500">Responsável</p>
+                </div>
+                <button type="button" id="btnChatOpenProject"
+                  class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold uppercase">
+                  ABRIR PROJETO
+                </button>
+              </div>
+
+              <div id="chatMessagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3 max-h-[380px] bg-slate-50/30"></div>
+
+              <!-- Formulário de Envio com Suporte a Ctrl+V -->
+              <form id="chatSendForm" onsubmit="handleSendComment(event)" class="p-4 border-t border-slate-200 bg-white space-y-2.5 text-xs">
+                <!-- Banner de Resposta Citada -->
+                <div id="chatReplyBanner" class="hidden flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-100 border-l-4 border-emerald-600 text-xs">
+                  <div class="min-w-0 flex-1">
+                    <div id="chatReplyHeader" class="text-[11px] font-extrabold text-emerald-800 truncate"></div>
+                    <div id="chatReplyPreviewText" class="text-[11px] text-slate-600 line-clamp-2 mt-0.5"></div>
+                  </div>
+                  <button type="button" onclick="clearChatReply()" title="Cancelar"
+                    class="text-slate-400 hover:text-rose-600 font-bold text-sm px-1 leading-none">
+                    &times;
+                  </button>
+                </div>
+
+                <!-- Pré-visualização de Imagem Colada (Ctrl+V) -->
+                <div id="chatPastePreviewBox" class="hidden flex items-center justify-between gap-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <img id="chatPastePreviewImg" src="" alt="Imagem colada" class="h-14 w-auto rounded-lg border border-emerald-300 object-cover" />
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-extrabold text-emerald-900 uppercase">IMAGEM COLADA (CTRL+V)</div>
+                      <div id="chatPasteFileName" class="text-[11px] text-emerald-700 truncate">print.png</div>
+                    </div>
+                  </div>
+                  <button type="button" onclick="clearPastedChatImage()" title="Remover imagem"
+                    class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[11px] uppercase">
+                    REMOVER
+                  </button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <textarea id="chatMessageInput" rows="2" placeholder="Escreva uma mensagem ou cole uma imagem (Ctrl+V)..."
+                    class="flex-1 px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                  <button type="submit" id="btnSendComment"
+                    class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0 uppercase">
+                    ENVIAR
+                  </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input id="chatFileInput" type="file" onchange="clearPastedChatImage()"
+                    class="text-[11px] text-slate-600 bg-slate-50 p-1 rounded-lg border border-slate-200 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:font-bold file:bg-slate-700 file:text-white" />
+                  <input id="chatLinkInput" type="url" placeholder="Link opcional (https://...)"
+                    class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px]" />
+                </div>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==================== ABA 4: AUDITORIA (EXCLUSIVA GESTÃO: GESTOR E ADMIN) ==================== -->
+      <section id="view-auditoria" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-l-4 border-emerald-600 pl-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 uppercase">AUDITORIA GLOBAL DE ATUALIZAÇÕES</h2>
+            </div>
+            <span id="auditTotalCountBadge" class="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-extrabold self-start sm:self-auto">
+              0 REGISTROS
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2">
+            <input id="auditSearchInput" oninput="renderAuditoriaTab()" type="text" placeholder="Buscar descrição, ID ou autor..."
+              class="px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+
+            <select id="auditFilterProject" onchange="renderAuditoriaTab()"
+              class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+              <option value="all">TODOS OS PROJETOS</option>
+            </select>
+
+            <select id="auditFilterAuthor" onchange="renderAuditoriaTab()"
+              class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+              <option value="all">TODOS OS USUÁRIOS</option>
+            </select>
+
+            <button type="button" onclick="resetAuditoriaFilters()"
+              class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold uppercase transition">
+              LIMPAR FILTROS
+            </button>
+          </div>
+        </div>
+
+        <div id="auditGlobalList" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== ABA 5: ADMIN (EXCLUSIVA GESTÃO: GESTOR E ADMIN) ==================== -->
+      <section id="view-admin" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-xl border border-slate-200 card-shadow">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <h2 class="text-base font-extrabold text-slate-900 uppercase">USUÁRIOS E PERMISSÕES</h2>
+            <button onclick="openUserModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg uppercase">
+              + NOVO USUÁRIO
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 uppercase text-[10px] border-b border-slate-200">
+                  <th class="py-3 px-4">LOGIN</th>
+                  <th class="py-3 px-4">NOME</th>
+                  <th class="py-3 px-4">SETOR</th>
+                  <th class="py-3 px-4">PERFIL</th>
+                  <th class="py-3 px-4">STATUS</th>
+                  <th class="py-3 px-4 text-right">AÇÕES</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMAÇÃO DE REMOÇÃO DE USUÁRIO ==================== -->
+  <div id="deleteUserConfirmModal" onclick="if (event.target === this) closeDeleteUserModal()"
+    class="hidden fixed inset-0 z-50 modal-backdrop items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-rose-200 max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-extrabold text-base shrink-0">
+            !
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-700">AÇÃO IRREVERSÍVEL</span>
+            <h3 class="text-base font-extrabold text-slate-900 uppercase">REMOVER USUÁRIO</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeDeleteUserModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none">&times;</button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-950 space-y-1.5">
+        <p class="font-bold">
+          Atenção: você está removendo <span id="delUserTargetName" class="underline">Usuário</span> (<span id="delUserTargetLogin" class="font-mono">login</span>). Tem certeza?
+        </p>
+      </div>
+
+      <div class="text-xs space-y-1.5">
+        <label class="block font-bold text-slate-700">
+          Digite <span class="font-mono text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded">REMOVER</span> para confirmar:
+        </label>
+        <input id="delUserConfirmInput" type="text" oninput="validateDeleteUserInput()" placeholder="REMOVER"
+          class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-rose-500" />
+      </div>
+
+      <div class="pt-2 flex justify-end gap-2 text-xs">
+        <button type="button" onclick="closeDeleteUserModal()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold uppercase">
+          CANCELAR
+        </button>
+        <button type="button" id="btnConfirmDeleteUser" disabled onclick="executeDeleteUser()"
+          class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:bg-rose-300 disabled:cursor-not-allowed text-white font-bold transition uppercase">
+          REMOVER USUÁRIO
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: VISUALIZAR ANEXO / IMAGEM NA MESMA JANELA ==================== -->
+  <div id="attachmentPreviewModal" onclick="if (event.target === this) closeAttachmentModal()"
+    class="hidden fixed inset-0 z-50 modal-backdrop items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between gap-3 shrink-0">
+        <span id="attModalTitle" class="text-xs font-bold truncate">VISUALIZAR ANEXO</span>
+        <div class="flex items-center gap-3 shrink-0">
+          <a id="attModalExternalLink" href="#" target="_blank" rel="noopener noreferrer"
+            class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition uppercase">
+            ABRIR EXTERNAMENTE
+          </a>
+          <button type="button" onclick="closeAttachmentModal()" title="Fechar"
+            class="text-slate-300 hover:text-white text-2xl font-bold leading-none px-1">
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <div id="attModalImageWrapper" class="hidden flex-1 bg-slate-950 flex items-center justify-center p-4 overflow-auto">
+        <img id="attModalImg" src="" alt="Anexo expandido" class="max-h-[78vh] max-w-full object-contain rounded-lg shadow-lg" />
+      </div>
+
+      <div id="attModalIframeWrapper" class="hidden flex-1 bg-slate-100">
+        <iframe id="attModalIframe" src="" class="w-full h-[78vh] bg-white" frameborder="0" allow="autoplay"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CRIAR / EDITAR PROJETO ==================== -->
+  <div id="projectFormModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+        <h2 id="projectFormTitle" class="text-lg font-extrabold text-slate-900 uppercase">NOVO PROJETO</h2>
+        <button onclick="closeModal('projectFormModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+
+      <form id="projectForm" onsubmit="handleSaveProject(event)" class="mt-4 space-y-4 text-xs">
+        <input type="hidden" id="pfId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">NOME DO PROJETO *</label>
+            <input id="pfNome" type="text" required placeholder="Nome do projeto"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+
+          <!-- Imagem de Capa do Card e Header com Crop Interativo -->
+          <div class="sm:col-span-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="block font-bold text-slate-800 uppercase text-[10px]">IMAGEM DE CAPA (CARD E HEADER)</label>
+              <button type="button" id="btnRemoveCover" onclick="removeProjectCover()"
+                class="hidden px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] uppercase">
+                REMOVER IMAGEM
+              </button>
+            </div>
+
+            <input id="pfCoverInput" type="file" accept="image/*" onchange="handleCoverImageSelected(event)"
+              class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-white hover:file:bg-slate-700" />
+
+            <div id="existingCoverPreviewBox" class="hidden space-y-2 pt-1">
+              <img id="existingHeaderPreviewImg" src="" alt="Banner atual" class="w-full aspect-[1200/210] object-fill rounded-lg border border-slate-300" />
+            </div>
+
+            <div id="coverCropEditorBox" class="hidden space-y-2.5 pt-2 border-t border-slate-200">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-emerald-800 uppercase">AJUSTE DE RECORTE (ARRASTE A IMAGEM)</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold text-slate-600 uppercase">ZOOM:</span>
+                  <input id="cropZoomSlider" type="range" min="1" max="3" step="0.05" value="1"
+                    oninput="updateCropZoom(this.value)" class="w-24 h-1.5 bg-slate-300 rounded-lg cursor-pointer" />
+                </div>
+              </div>
+              <div class="relative w-full overflow-hidden rounded-xl border-2 border-emerald-500 bg-slate-900 select-none">
+                <canvas id="coverCropCanvas" width="1200" height="210"
+                  class="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">UNIDADE *</label>
+            <select id="pfUnidade" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+              <option value="01 Matriz">01 Matriz</option>
+              <option value="02 Filial">02 Filial</option>
+              <option value="Corporativo / Ambas">Corporativo / Ambas</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">SETOR *</label>
+            <input id="pfSetor" type="text" required placeholder="Ex: Engenharia de Processos"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">STATUS *</label>
+            <select id="pfStatus" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+              <option value="Planejado">Planejado</option>
+              <option value="Em Andamento" selected>Em Andamento</option>
+              <option value="Atrasado">Atrasado</option>
+              <option id="optConcluido" value="Concluído">Concluído (Admin)</option>
+            </select>
+            <span id="statusAdminHint" class="hidden text-[10px] text-amber-700 mt-1 block">
+              Apenas Admin pode concluir.
+            </span>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-bold text-slate-700 uppercase text-[10px]">AVANÇO FÍSICO *</label>
+              <span id="pfProgressoLabel" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">0%</span>
+            </div>
+            <input id="pfProgresso" type="range" min="0" max="100" step="1" value="0"
+              oninput="document.getElementById('pfProgressoLabel').textContent = this.value + '%'"
+              class="w-full h-2 bg-slate-200 rounded-lg cursor-pointer mt-2" />
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">DATA DE INÍCIO</label>
+            <input id="pfInicio" type="date" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">PRAZO FINAL *</label>
+            <input id="pfPrazo" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="font-bold text-slate-700 uppercase text-[10px]">INVESTIMENTO (R$)</label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-semibold text-slate-600">
+                <input id="pfInvestNA" type="checkbox" onchange="toggleFinancialField('pfInvest', 'pfInvestNA')" class="rounded text-emerald-600" />
+                <span>Não Aplicável</span>
+              </label>
+            </div>
+            <input id="pfInvest" type="number" step="0.01" min="0" value="0"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-400" />
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="font-bold text-slate-700 uppercase text-[10px]">SAVING ANUAL (R$)</label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-semibold text-slate-600">
+                <input id="pfSavingNA" type="checkbox" onchange="toggleFinancialField('pfSaving', 'pfSavingNA')" class="rounded text-emerald-600" />
+                <span>Não Aplicável</span>
+              </label>
+            </div>
+            <input id="pfSaving" type="number" step="0.01" min="0" value="0"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-400" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">RESUMO EXECUTIVO *</label>
+            <textarea id="pfResumo" rows="3" required placeholder="Descreva os principais marcos e resultados..."
+              class="w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
+          </div>
+
+          <div class="sm:col-span-2 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+            <div class="font-bold text-emerald-900 uppercase text-[10px]">NOTA DE ATUALIZAÇÃO (OPCIONAL)</div>
+            <input id="pfNotaHistorico" type="text" placeholder="Observação desta edição"
+              class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white" />
+            <div>
+              <label class="block font-semibold text-emerald-900 mb-1 uppercase text-[10px]">ANEXAR EVIDÊNCIA (OPCIONAL):</label>
+              <input id="pfFileInput" type="file"
+                class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('projectFormModal')" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 font-bold uppercase">
+            CANCELAR
+          </button>
+          <button type="submit" id="btnSaveProjectSubmit" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold uppercase">
+            SALVAR
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GERENCIAR USUÁRIO ==================== -->
+  <div id="userModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <h3 class="text-base font-extrabold text-slate-900 uppercase">CADASTRAR USUÁRIO</h3>
+        <button onclick="closeModal('userModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="handleSaveUser(event)" class="mt-4 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">LOGIN (USERNAME) *</label>
+          <input id="usrUsername" type="text" required placeholder="ex: renier.rocha"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">NOME COMPLETO *</label>
+          <input id="usrNome" type="text" required placeholder="ex: Renier Rocha"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">SETOR *</label>
+          <input id="usrSetor" type="text" required value="Engenharia de Processos"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">PERFIL</label>
+            <select id="usrRole" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+              <option value="tecnico">Técnico</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">SENHA *</label>
+            <div class="relative">
+              <input id="usrPass" type="password" required placeholder="Senha"
+                class="w-full pl-3 pr-9 py-2 rounded-lg border border-slate-300" />
+              <button type="button" onclick="togglePasswordVisibility('usrPass', 'eyeIconUsr')"
+                class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-slate-700">
+                <svg id="eyeIconUsr" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('userModal')" class="px-4 py-2 rounded-lg bg-slate-100 font-bold uppercase">CANCELAR</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold uppercase">SALVAR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIGURAÇÃO DO DASHBOARD ==================== -->
+  <div id="dashboardConfigModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <h3 class="text-base font-extrabold text-slate-900 uppercase">METAS E SLA</h3>
+        <button onclick="closeModal('dashboardConfigModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="handleSaveConfig(event)" class="mt-4 space-y-4 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">TÍTULO DO PORTAL</label>
+          <input id="cfgTitulo" type="text" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">SLA DE ATUALIZAÇÃO (DIAS)</label>
+          <input id="cfgSla" type="number" min="1" max="180" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1 uppercase text-[10px]">META ANUAL DE SAVING (R$)</label>
+          <input id="cfgMeta" type="number" step="1000" min="0" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('dashboardConfigModal')" class="px-4 py-2 rounded-lg bg-slate-100 font-bold uppercase">CANCELAR</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold uppercase">APLICAR</button>
+        </div>
+      </form>
+    </div>
+  </div>
 <!-- ==================== SCRIPT PRINCIPAL ==================== -->
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbw-nFSRelmbz70yPaPOJZxQD1d6288M4y6wMkXpVUq4_BKJau-tpYE31XRGnghoglRx/exec';
