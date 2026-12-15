@@ -243,18 +243,18 @@
               </div>
             </div>
 
-            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs mb-6">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs mb-8">
               <div class="font-bold text-slate-700 mb-1">Resumo Executivo Atualizado:</div>
               <p id="detResumo" class="text-slate-600 whitespace-pre-line"></p>
               <div id="detAuditMeta" class="text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-200"></div>
             </div>
 
-            <!-- ==================== COLABORADORES DO PROJETO ==================== -->
-            <div class="bg-sky-50/60 border border-sky-200 p-4 rounded-xl text-xs mb-8 space-y-3">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <!-- ==================== SEÇÃO 1: EQUIPE DO PROJETO (COLABORADORES) ==================== -->
+            <div class="mb-8 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-l-4 border-sky-600 pl-3 py-0.5">
                 <div>
-                  <span class="text-[10px] font-bold uppercase text-sky-700">Equipe do Projeto</span>
-                  <h3 class="text-sm font-extrabold text-slate-900">Colaboradores com Permissão de Edição</h3>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Equipe e Permissões</span>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Colaboradores do Projeto</h3>
                 </div>
                 <div id="collabAddControls" class="hidden flex items-center gap-2">
                   <select id="collabUserSelect" class="px-3 py-1.5 rounded-lg border border-sky-300 bg-white text-xs">
@@ -266,60 +266,25 @@
                   </button>
                 </div>
               </div>
-              <div id="collaboratorsBadgesList" class="flex flex-wrap items-center gap-2"></div>
-            </div>
-
-            <!-- ==================== HISTÓRICO DE ATUALIZAÇÕES ==================== -->
-            <div class="space-y-3 mb-8">
-              <div>
-                <span class="text-[10px] font-bold uppercase text-emerald-700">Rastreabilidade e Atas</span>
-                <h3 class="text-sm font-extrabold text-slate-900">Histórico de Atualizações do Projeto</h3>
+              <div class="bg-sky-50/60 border border-sky-200 p-4 rounded-xl text-xs">
+                <div id="collaboratorsBadgesList" class="flex flex-wrap items-center gap-2"></div>
               </div>
-
-              <!-- Formulário para Novo Registro no Histórico (Dono, Colaborador ou Admin) -->
-              <form id="historyForm" onsubmit="handleAddHistory(event)" class="hidden bg-emerald-50/60 border border-emerald-200 p-4 rounded-xl space-y-3 text-xs">
-                <input type="hidden" id="histProjectId" />
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                  <div class="sm:col-span-6">
-                    <label class="block font-bold text-slate-700 mb-1">Descrição da Atualização / Ata *</label>
-                    <input id="histDesc" type="text" required placeholder="Ex: Ata de reunião semanal com Produção e Qualidade"
-                      class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-                  </div>
-                  <div class="sm:col-span-4">
-                    <label class="block font-bold text-slate-700 mb-1">Anexar Arquivo (PDF, XLSX, DOCX, IMG)</label>
-                    <input id="histFile" type="file"
-                      class="w-full text-xs text-slate-600 bg-white p-1.5 rounded-lg border border-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white" />
-                  </div>
-                  <div class="sm:col-span-2 flex items-end">
-                    <button type="submit" id="btnAddHistory" class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg">
-                      + Registrar
-                    </button>
-                  </div>
-                </div>
-                <div>
-                  <input id="histLinkUrl" type="url" placeholder="Ou cole um link externo opcional (https://...)"
-                    class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px]" />
-                </div>
-              </form>
-
-              <!-- Timeline do Histórico -->
-              <div id="historyList" class="space-y-2"></div>
             </div>
 
-            <!-- ==================== CAMADA 2: FONTES BRUTAS E EMBEDS ==================== -->
-            <div class="space-y-4 pt-6 border-t border-slate-200">
-              <div>
-                <span class="text-[10px] font-bold uppercase text-indigo-700">Camada 2 • Repositório Técnico</span>
-                <h3 class="text-sm font-extrabold text-slate-900">Arquivos Brutos, Dashboards BI, Planilhas e Links</h3>
+            <!-- ==================== SEÇÃO 2: ANEXOS E REPOSITÓRIO TÉCNICO ==================== -->
+            <div class="space-y-4 pt-6 border-t border-slate-200 mb-8">
+              <div class="border-l-4 border-indigo-600 pl-3 py-0.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">Repositório Técnico</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Anexos, Dashboards BI, Planilhas e Links</h3>
               </div>
 
               <form id="sourceForm" onsubmit="handleSaveSource(event)" class="hidden bg-indigo-50/60 border border-indigo-200 p-4 rounded-xl space-y-3 text-xs">
                 <input type="hidden" id="srcProjectId" />
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                   <div class="sm:col-span-3">
-                    <label class="block font-bold text-slate-700 mb-1">Tipo de Fonte</label>
+                    <label class="block font-bold text-slate-700 mb-1">Tipo de Anexo</label>
                     <select id="srcTipo" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white">
-                      <option value="Power BI">Power BI (Link / Embed)</option>
+                      <option value="Power BI">Power BI</option>
                       <option value="Google Sheets / Apps Script">Google Sheets / Apps Script</option>
                       <option value="Planilha Excel">Planilha Excel</option>
                       <option value="Sistema Web / GitHub">Sistema Web / GitHub</option>
@@ -343,23 +308,57 @@
                   </div>
                 </div>
                 <div>
-                  <label class="block font-semibold text-indigo-900 mb-1">Ou faça upload de arquivo direto do computador para download:</label>
+                  <label class="block font-semibold text-indigo-900 mb-1">Ou faça upload de arquivo direto do computador:</label>
                   <input id="srcFile" type="file"
                     class="w-full text-xs text-slate-600 bg-white p-1.5 rounded-lg border border-indigo-200 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white" />
                 </div>
               </form>
 
-              <!-- Lista de Fontes Anexadas -->
+              <!-- Lista de Anexos -->
               <div id="sourcesList" class="space-y-2"></div>
+            </div>
 
-              <!-- Área de Pré-visualização Embed -->
-              <div id="embedPreviewContainer" class="hidden border border-slate-300 rounded-xl overflow-hidden bg-slate-100">
-                <div class="bg-slate-800 text-white px-4 py-2 text-xs flex items-center justify-between">
-                  <span id="embedPreviewTitle" class="font-bold">Visualização Incorporada (Embed)</span>
-                  <button onclick="closeEmbedPreview()" class="text-slate-300 hover:text-white font-bold">Fechar Preview ✕</button>
+            <!-- ==================== SEÇÃO 3: HISTÓRICO DE ATUALIZAÇÕES (FINAL DA PÁGINA E RECOLHÍVEL) ==================== -->
+            <div class="space-y-4 pt-6 border-t border-slate-200">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-l-4 border-emerald-600 pl-3 py-0.5">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Rastreabilidade e Evolução</span>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Histórico de Atualizações do Projeto</h3>
                 </div>
-                <iframe id="embedIframe" src="" class="w-full h-96 bg-white" frameborder="0" allowfullscreen></iframe>
+                <button type="button" id="btnToggleHistory" onclick="toggleHistoryVisibility()"
+                  class="px-4 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold transition self-start sm:self-auto">
+                  Mostrar Atualizações (0)
+                </button>
               </div>
+
+              <!-- Formulário para Novo Registro no Histórico (Dono, Colaborador ou Admin) -->
+              <form id="historyForm" onsubmit="handleAddHistory(event)" class="hidden bg-emerald-50/60 border border-emerald-200 p-4 rounded-xl space-y-3 text-xs">
+                <input type="hidden" id="histProjectId" />
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                  <div class="sm:col-span-6">
+                    <label class="block font-bold text-slate-700 mb-1">Descrição da Atualização *</label>
+                    <input id="histDesc" type="text" required placeholder="Ex: Reunião de alinhamento semanal com Produção e Qualidade"
+                      class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+                  </div>
+                  <div class="sm:col-span-4">
+                    <label class="block font-bold text-slate-700 mb-1">Anexar Arquivo (PDF, XLSX, DOCX, IMG)</label>
+                    <input id="histFile" type="file"
+                      class="w-full text-xs text-slate-600 bg-white p-1.5 rounded-lg border border-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white" />
+                  </div>
+                  <div class="sm:col-span-2 flex items-end">
+                    <button type="submit" id="btnAddHistory" class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg">
+                      + Registrar
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <input id="histLinkUrl" type="url" placeholder="Ou cole um link externo opcional (https://...)"
+                    class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px]" />
+                </div>
+              </form>
+
+              <!-- Timeline do Histórico (Recolhida por padrão) -->
+              <div id="historyList" class="hidden space-y-2"></div>
             </div>
           </div>
         </div>
@@ -861,7 +860,7 @@
             <input id="pfNotaHistorico" type="text" placeholder="Nota desta atualização (ex: Reunião de alinhamento com Manutenção, revisão de ciclo...)"
               class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white" />
             <div>
-              <label class="block font-semibold text-emerald-900 mb-1">Anexar Evidência ou Ata de Reunião nesta atualização (Opcional):</label>
+              <label class="block font-semibold text-emerald-900 mb-1">Anexar Evidência nesta atualização (Opcional):</label>
               <input id="pfFileInput" type="file"
                 class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700" />
             </div>
@@ -978,6 +977,7 @@
       notifications: [],
       users: [],
       activeDetailProjectId: null,
+      historyExpanded: false,
       activeChatProjectId: null,
       activeReplyContext: null,
       pendingDeleteUser: null,
@@ -1194,7 +1194,6 @@
         return { coverCard: null, coverHeader: null };
       }
 
-      // 1. Imagem inteira para o card (mantém proporção original completa)
       const img = cropState.img;
       const maxCardW = 1200;
       const cardScale = img.width > maxCardW ? maxCardW / img.width : 1;
@@ -1208,7 +1207,6 @@
       const ext = outMime === 'image/png' ? 'png' : 'jpg';
       const cardDataUrl = cardCanvas.toDataURL(outMime, 0.92);
 
-      // 2. Imagem recortada para o header do projeto (1200x210 idêntico ao canvas)
       const cropCanvas = document.getElementById('coverCropCanvas');
       drawCropCanvas();
       const headerDataUrl = cropCanvas.toDataURL(outMime, 0.92);
@@ -1401,6 +1399,7 @@
     function logout() {
       state.user = null;
       state.activeDetailProjectId = null;
+      state.historyExpanded = false;
       state.activeChatProjectId = null;
       state.activeReplyContext = null;
       localStorage.removeItem(SESSION_KEY);
@@ -1516,7 +1515,7 @@
       renderCommentsInbox();
       if (isGestao()) renderUsersTable();
       if (state.activeDetailProjectId && !document.getElementById('view-detail').classList.contains('hidden')) {
-        openProjectDetail(state.activeDetailProjectId);
+        openProjectDetail(state.activeDetailProjectId, true);
       }
     }
 
@@ -1527,8 +1526,8 @@
       }
 
       state.activeDetailProjectId = null;
+      state.historyExpanded = false;
       document.getElementById('view-detail').classList.add('hidden');
-      closeEmbedPreview();
 
       ['projetos', 'dashboard', 'comentarios', 'admin'].forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
@@ -2124,14 +2123,17 @@
       applyStateFromResponse(res);
     }
 
-    // ==================== DETALHES EM PÁGINA INTEIRA, HISTÓRICO E FONTES ====================
-    function openProjectDetail(projectId) {
+    // ==================== DETALHES EM PÁGINA INTEIRA, ANEXOS E HISTÓRICO RECOLHÍVEL ====================
+    function openProjectDetail(projectId, preserveHistoryState = false) {
       const p = state.projects.find(x => String(x.id) === String(projectId));
       if (!p) return;
 
+      const isDifferentProject = String(state.activeDetailProjectId) !== String(p.id);
       state.activeDetailProjectId = p.id;
+      if (!preserveHistoryState || isDifferentProject) {
+        state.historyExpanded = false;
+      }
 
-      // Renderiza a capa recortada no header do projeto com proporção idêntica ao editor (1200x210)
       const bannerWrapper = document.getElementById('detHeaderBannerWrapper');
       const bannerImg = document.getElementById('detHeaderBannerImg');
       const headerSource = p.headerUrl || p.capaUrl;
@@ -2181,28 +2183,51 @@
 
       renderCollaboratorsSection(p, editable);
 
-      document.getElementById('historyForm').classList.toggle('hidden', !editable);
-      document.getElementById('histProjectId').value = p.id;
-
       document.getElementById('sourceForm').classList.toggle('hidden', !editable);
       document.getElementById('srcProjectId').value = p.id;
-      closeEmbedPreview();
-
-      renderHistoryList(p.id, canChat);
       renderSourcesList(p.id, editable);
+
+      document.getElementById('historyForm').classList.toggle('hidden', !editable);
+      document.getElementById('histProjectId').value = p.id;
+      renderHistoryList(p.id, canChat);
+      syncHistoryVisibilityUI();
 
       ['projetos', 'dashboard', 'comentarios', 'admin'].forEach(t => {
         document.getElementById('view-' + t).classList.add('hidden');
       });
       document.getElementById('view-detail').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!preserveHistoryState) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     function closeProjectDetailView() {
       state.activeDetailProjectId = null;
-      closeEmbedPreview();
+      state.historyExpanded = false;
       document.getElementById('view-detail').classList.add('hidden');
       switchTab('projetos');
+    }
+
+    function toggleHistoryVisibility() {
+      state.historyExpanded = !state.historyExpanded;
+      syncHistoryVisibilityUI();
+    }
+
+    function syncHistoryVisibilityUI() {
+      const list = document.getElementById('historyList');
+      const btn = document.getElementById('btnToggleHistory');
+      if (!list || !btn) return;
+
+      const count = state.history.filter(h => String(h.projectId) === String(state.activeDetailProjectId)).length;
+      if (state.historyExpanded) {
+        list.classList.remove('hidden');
+        btn.textContent = `Ocultar Atualizações (${count})`;
+        btn.className = 'px-4 py-2 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition self-start sm:self-auto';
+      } else {
+        list.classList.add('hidden');
+        btn.textContent = `Mostrar Atualizações (${count})`;
+        btn.className = 'px-4 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold transition self-start sm:self-auto';
+      }
     }
 
     function renderHistoryList(projectId, canChat = false) {
@@ -2281,6 +2306,7 @@
         document.getElementById('histDesc').value = '';
         document.getElementById('histFile').value = '';
         document.getElementById('histLinkUrl').value = '';
+        state.historyExpanded = true;
         applyStateFromResponse(res);
       } catch (err) {
         alert(err.message);
@@ -2295,7 +2321,7 @@
       const items = state.sources.filter(s => String(s.projectId) === String(projectId));
 
       if (items.length === 0) {
-        list.innerHTML = `<div class="text-xs text-slate-400 italic p-4 bg-slate-50 rounded-xl border border-slate-200 text-center">Nenhum arquivo bruto, BI ou planilha anexado a este projeto ainda.</div>`;
+        list.innerHTML = `<div class="text-xs text-slate-400 italic p-4 bg-slate-50 rounded-xl border border-slate-200 text-center">Nenhum arquivo, BI ou planilha anexado a este projeto ainda.</div>`;
         return;
       }
 
@@ -2306,18 +2332,14 @@
             <strong class="text-slate-800">${escapeHtml(s.titulo)}</strong>
             <div class="text-[11px] text-slate-400 truncate max-w-md mt-0.5">${escapeHtml(s.url)}</div>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="openEmbedPreview('${escapeJsAttr(s.titulo)}', '${escapeJsAttr(s.url)}')"
-              class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">
-              Visualizar Embed
-            </button>
+          <div class="flex items-center gap-2 shrink-0">
             <a href="${s.downloadUrl || s.url}" target="_blank" rel="noopener noreferrer"
-              class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">
+              class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition">
               Baixar / Abrir
             </a>
             ${editable ? `
               <button type="button" onclick="handleDeleteSource('${s.id}', '${projectId}')"
-                class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">
+                class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold transition">
                 ✕
               </button>
             ` : ''}
@@ -2371,17 +2393,6 @@
         return;
       }
       applyStateFromResponse(res);
-    }
-
-    function openEmbedPreview(title, url) {
-      document.getElementById('embedPreviewTitle').textContent = 'Visualização: ' + title;
-      document.getElementById('embedIframe').src = url;
-      document.getElementById('embedPreviewContainer').classList.remove('hidden');
-    }
-
-    function closeEmbedPreview() {
-      document.getElementById('embedIframe').src = '';
-      document.getElementById('embedPreviewContainer').classList.add('hidden');
     }
 
     // ==================== ABA COMENTÁRIOS (CAIXA DE ENTRADA GESTÃO x TÉCNICO) ====================
